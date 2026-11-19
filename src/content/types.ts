@@ -1,4 +1,4 @@
-export type ButtonVariant = "primary" | "secondary";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "dark" | "outlineDark";
 
 export type Cta = { label: string; href: string; variant?: ButtonVariant };
 
@@ -32,6 +32,24 @@ export type PageHeroSection = Base & {
   ctas: Cta[];
   note?: string;
   visual?: HeroVisual;
+  /** Floating labels around the hero (original design). */
+  orbit?: string[];
+};
+
+/** The original homepage banner: headline, wordmark, phone mockup and channel strip. */
+export type OHeroSection = Base & {
+  type: "ohero";
+  badge: string;
+  title: string;
+  accent: string;
+  body: string;
+  links: Cta[];
+  ctas: Cta[];
+  tagline: string;
+  note?: string;
+  qualifier?: string;
+  phone: { name: string; status: string; channel: string; time: string; lines: { me: boolean; text: string; check?: string }[] };
+  channels: { label: string; icon: string }[];
 };
 
 /** Compact row of channel names. */
@@ -168,6 +186,7 @@ export type ContactSection = Base & { type: "contact"; title: string; body: stri
 export type ApplySection = Base & { type: "apply"; title: string; body: string };
 
 export type Section =
+  | OHeroSection
   | PageHeroSection
   | StripSection
   | FeaturesSection
@@ -190,8 +209,10 @@ export type Section =
   | ContactSection
   | ApplySection;
 
-export type NavItem = { label: string; href: string; desc: string };
-export type Industry = { key: string; name: string; href: string; desc: string };
+export type NavItem = { label: string; href: string; desc: string; tag: string };
+export type MegaGroup = { label: string; items: string[] };
+export type ResourceTile = { label: string; href: string; color: string; icon: string; isNew?: boolean };
+export type Industry = { key: string; name: string; href: string; desc: string; src: string };
 /** A plan feature line. */
 export type Plan = {
   name: string;

@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { allowanceRows, billingCycles, plans } from "@/content/site";
 import type { AppTabsSection, ApplySection, CatalogSection, WalkSection } from "@/content/types";
-import { cx, H2, inputClass, muted, Surface } from "@/components/ui";
+import { AccentTitle, cx, inputClass, SectionHeader } from "@/components/ui";
 import { honeypotProps, submitLead } from "@/lib/leads";
-import { BrowserFrame, StatusBadge } from "./blocks";
+import { type Band, BrowserFrame, StatusBadge, Wrap } from "./blocks";
+import { HeroBackdrop } from "./Hero";
 
 const noSubscribe = () => () => {};
 
-/** Accessible tab list: arrow keys move between tabs, as in the WAI-ARIA tabs pattern. */
+/** Accessible tab list: arrow keys move between tabs (WAI-ARIA tabs pattern). */
 function useTabs(count: number) {
   const [i, setI] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -25,225 +26,168 @@ function useTabs(count: number) {
   return { i, setI, refs, onKeyDown };
 }
 
-function TabButton({
-  on,
-  tone,
-  id,
-  panel,
-  onClick,
-  refCb,
-  children,
-}: {
-  on: boolean;
-  tone: "dark" | "light";
-  id: string;
-  panel: string;
-  onClick: () => void;
-  refCb: (el: HTMLButtonElement | null) => void;
-  children: React.ReactNode;
-}) {
+function Tabs({ labels, i, setI, refs, onKeyDown, base, label }: { labels: string[]; i: number; setI: (n: number) => void; refs: React.RefObject<(HTMLButtonElement | null)[]>; onKeyDown: (e: React.KeyboardEvent) => void; base: string; label: string }) {
   return (
-    <button
-      ref={refCb}
-      id={id}
-      type="button"
-      role="tab"
-      aria-selected={on}
-      aria-controls={panel}
-      tabIndex={on ? 0 : -1}
-      onClick={onClick}
-      className={cx(
-        "min-h-11 rounded-full border px-4 py-2 text-[15px] font-semibold",
-        on
-          ? tone === "light"
-            ? "border-ink2 bg-ink2 text-paper"
-            : "border-teal bg-teal text-ink"
-          : tone === "light"
-            ? "border-ink2/25 text-ink2 hover:border-ink2"
-            : "border-paper/25 text-paper hover:border-paper",
-      )}
-    >
-      {children}
-    </button>
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="mt-9 flex flex-wrap justify-center gap-1.5">
+      {labels.map((l, n) => (
+        <button
+          key={l}
+          ref={(el) => {
+            refs.current[n] = el;
+          }}
+          id={base + "t" + n}
+          type="button"
+          role="tab"
+          aria-selected={n === i}
+          aria-controls={base + "p"}
+          tabIndex={n === i ? 0 : -1}
+          onClick={() => setI(n)}
+          className={cx(
+            "min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+            n === i ? "border-teal bg-teal text-ink" : "border-paper/18 bg-transparent text-paper/80 hover:border-teal",
+          )}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
   );
 }
 
 // ---------- "See what happens after hello" ----------
 
-export function Walk({ s }: { s: WalkSection }) {
-  const { i, setI, refs, onKeyDown } = useTabs(s.steps.length);
+export function Walk({ s, band, num, kicker }: { s: WalkSection; band: Band; num: string; kicker: string }) {
+  const tabs = useTabs(s.steps.length);
   const [showVideo, setShowVideo] = useState(false);
   const base = useId();
-  const cur = s.steps[i];
+  const cur = s.steps[tabs.i];
   return (
-    <Surface id={s.id}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-        <div>
-          <H2>{s.title}</H2>
-          <p className="mt-4 max-w-[42rem] text-[17px] leading-[1.6] text-paper/72">{s.body}</p>
-        </div>
+    <Wrap band={band} id={s.id}>
+      <SectionHeader num={num} kicker={kicker} title={s.title} sub={s.body} />
+      <div className="mt-6 text-center">
         <button
           type="button"
           onClick={() => setShowVideo((v) => !v)}
           aria-expanded={showVideo}
-          aria-controls={base + "video"}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-paper/45 px-6 py-3 text-[15.5px] font-semibold hover:border-paper"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-paper/35 px-[26px] py-[14px] text-[15px] font-semibold hover:border-teal"
         >
-          <span aria-hidden>{showVideo ? "✕" : "▶"}</span>
-          {showVideo ? "Close the walkthrough" : s.videoLabel}
+          <span aria-hidden className="text-teal">{showVideo ? "✕" : "▶"}</span>
+          {showVideo ? "Back to the steps" : s.videoLabel}
         </button>
       </div>
       {showVideo ? (
-        <figure id={base + "video"} className="m-0 mt-10">
-          <video className="block aspect-video w-full rounded-xl bg-black" src={s.video.src} poster={s.video.poster} controls autoPlay playsInline muted aria-label={s.video.title} />
-          <figcaption className="mt-3 text-sm text-paper/72">{s.video.caption}</figcaption>
+        <figure className="mx-auto mt-9 max-w-[960px]">
+          <div className="overflow-hidden rounded-2xl border border-paper/12 bg-black shadow-[0_30px_80px_rgba(0,0,0,.45)]">
+            <video className="block aspect-video h-auto w-full" src={s.video.src} poster={s.video.poster} controls autoPlay playsInline muted aria-label={s.video.title} />
+          </div>
+          <figcaption className="mt-3 text-center font-mono text-[11px] tracking-[.1em] text-paper/55">{s.video.caption.toUpperCase()}</figcaption>
         </figure>
       ) : (
         <>
-          <div role="tablist" aria-label="What happens after a customer asks" onKeyDown={onKeyDown} className="mt-10 flex flex-wrap gap-2">
-            {s.steps.map((st, n) => (
-              <TabButton
-                key={st.label}
-                on={n === i}
-                tone="dark"
-                id={base + "t" + n}
-                panel={base + "p"}
-                onClick={() => setI(n)}
-                refCb={(el) => {
-                  refs.current[n] = el;
-                }}
-              >
-                <span aria-hidden className="mr-2 opacity-70">{n + 1}</span>
-                {st.label}
-              </TabButton>
-            ))}
-          </div>
-          <div id={base + "p"} role="tabpanel" aria-labelledby={base + "t" + i} className="mt-6 max-w-[920px]">
+          <Tabs labels={s.steps.map((st, n) => `${n + 1}  ${st.label}`)} base={base} label="What happens after a customer asks" {...tabs} />
+          <div id={base + "p"} role="tabpanel" aria-labelledby={base + "t" + tabs.i} className="mx-auto mt-7 max-w-[960px]">
             <BrowserFrame key={cur.screen.src} screen={cur.screen} />
           </div>
         </>
       )}
-    </Surface>
+    </Wrap>
   );
 }
 
 // ---------- Business apps ----------
 
-export function AppTabs({ s }: { s: AppTabsSection }) {
-  const tone = s.tone ?? "dark";
-  const { i, setI, refs, onKeyDown } = useTabs(s.tabs.length);
+export function AppTabs({ s, band, num, kicker }: { s: AppTabsSection; band: Band; num: string; kicker: string }) {
+  const tabs = useTabs(s.tabs.length);
   const base = useId();
-  const tab = s.tabs[i];
+  const tab = s.tabs[tabs.i];
   return (
-    <Surface tone={tone} id={s.id}>
-      <H2>{s.title}</H2>
-      {s.sub && <p className={cx("mt-4 max-w-[42rem] text-[17px]", muted(tone))}>{s.sub}</p>}
-      <div role="tablist" aria-label="Business apps" onKeyDown={onKeyDown} className="mt-8 flex flex-wrap gap-2">
-        {s.tabs.map((t, n) => (
-          <TabButton
-            key={t.label}
-            on={n === i}
-            tone={tone}
-            id={base + "t" + n}
-            panel={base + "p"}
-            onClick={() => setI(n)}
-            refCb={(el) => {
-              refs.current[n] = el;
-            }}
-          >
-            {t.label}
-          </TabButton>
-        ))}
-      </div>
-      <div id={base + "p"} role="tabpanel" aria-labelledby={base + "t" + i} className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,.75fr)_minmax(0,1.25fr)]">
-        <div>
-          <h3 className="text-[24px] font-semibold tracking-[-.015em]">{tab.title}</h3>
-          <p className={cx("mt-3 text-[17px] leading-[1.6]", muted(tone))}>{tab.body}</p>
-          {tab.note && <p className={cx("mt-4 text-[15.5px]", muted(tone))}>{tab.note}</p>}
-          <p className="mt-6">
-            <span className={cx("inline-flex rounded-full px-3 py-1.5 text-sm font-semibold", tone === "light" ? "bg-[#fdf1d8] text-[#7a4f0c]" : "bg-[#3a2f12] text-[#f6cf7a]")}>
-              Demo data: names, figures and records are samples
-            </span>
-          </p>
+    <Wrap band={band} id={s.id}>
+      <SectionHeader num={num} kicker={kicker} title={s.title} sub={s.sub} />
+      <Tabs labels={s.tabs.map((t) => t.label)} base={base} label="Business apps" {...tabs} />
+      <div id={base + "p"} role="tabpanel" aria-labelledby={base + "t" + tabs.i} className="mt-9 flex flex-wrap items-start gap-x-12 gap-y-8">
+        <div className="min-w-0 flex-[1_1_300px]">
+          <h3 className="font-display text-[clamp(26px,3vw,36px)] leading-none font-semibold tracking-[-.04em]">
+            <AccentTitle title={tab.title} />
+          </h3>
+          <p className="mt-4 text-[16.5px] leading-relaxed text-paper/72">{tab.body}</p>
+          {tab.note && <p className="mt-3 text-[15px] text-paper/65">{tab.note}</p>}
+          <p className="mt-6 inline-block rounded-full bg-peach px-3 py-1.5 font-mono text-[10.5px] font-bold tracking-[.1em] text-ink">DEMO DATA · NAMES, FIGURES AND RECORDS ARE SAMPLES</p>
         </div>
-        <div className="grid gap-6">
-          <BrowserFrame key={tab.screens[0].src + i} screen={tab.screens[0]} tone={tone} />
+        <div className="grid min-w-0 flex-[1.4_1_480px] gap-6">
+          <BrowserFrame key={tab.screens[0].src + tabs.i} screen={tab.screens[0]} />
           {tab.screens.length > 1 && (
             <div className="grid gap-6 sm:grid-cols-2">
               {tab.screens.slice(1).map((sc) => (
-                <BrowserFrame key={sc.src} screen={sc} tone={tone} />
+                <BrowserFrame key={sc.src} screen={sc} />
               ))}
             </div>
           )}
         </div>
       </div>
-    </Surface>
+    </Wrap>
   );
 }
 
 // ---------- Integrations catalogue ----------
 
-export function Catalog({ s }: { s: CatalogSection }) {
+export function Catalog({ s, band, num, kicker }: { s: CatalogSection; band: Band; num: string; kicker: string }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
   const cats = ["All", ...Array.from(new Set(s.items.map((x) => x.category)))];
   const term = q.trim().toLowerCase();
-  const shown = s.items.filter(
-    (x) => (cat === "All" || x.category === cat) && (!term || [x.name, x.category, x.desc, ...x.actions].join(" ").toLowerCase().includes(term)),
-  );
+  const shown = s.items.filter((x) => (cat === "All" || x.category === cat) && (!term || [x.name, x.category, x.desc, ...x.actions].join(" ").toLowerCase().includes(term)));
   return (
-    <Surface id={s.id}>
-      <H2>{s.title}</H2>
-      {s.sub && <p className="mt-4 max-w-[42rem] text-[17px] text-paper/72">{s.sub}</p>}
-      <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center">
-        <label className="block md:w-80">
+    <Wrap band={band} id={s.id}>
+      <SectionHeader num={num} kicker={kicker} title={s.title} sub={s.sub} />
+      <div className="mt-10 flex flex-col items-center gap-4">
+        <label className="block w-full max-w-[420px]">
           <span className="sr-only">Search integrations</span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or action" className={inputClass.dark} />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or action" className={cx(inputClass.dark, "rounded-full px-5")} />
         </label>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Filter by category">
           {cats.map((c) => (
             <button
               key={c}
               type="button"
               aria-pressed={cat === c}
               onClick={() => setCat(c)}
-              className={cx("min-h-10 rounded-full border px-3.5 py-1.5 text-sm font-semibold", cat === c ? "border-teal bg-teal text-ink" : "border-paper/25 hover:border-paper")}
+              className={cx("min-h-10 rounded-full border px-4 py-2 text-sm font-semibold", cat === c ? "border-teal bg-teal text-ink" : "border-paper/18 text-paper/80 hover:border-teal")}
             >
               {c}
             </button>
           ))}
         </div>
+        <p className="font-mono text-[11px] tracking-[.12em] text-paper/55" aria-live="polite">
+          {shown.length} {shown.length === 1 ? "INTEGRATION" : "INTEGRATIONS"}
+        </p>
       </div>
-      <p className="mt-4 text-sm text-paper/72" aria-live="polite">
-        {shown.length} {shown.length === 1 ? "integration" : "integrations"}
-      </p>
-      <ul className="m-0 mt-4 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="m-0 mt-6 grid list-none gap-3 p-0 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((x) => (
-          <li key={x.name} className="flex flex-col rounded-2xl border border-paper/15 p-5">
+          <li key={x.name} className="card flex flex-col p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-[18px] font-semibold">{x.name}</h3>
-                <p className="mt-0.5 text-sm text-paper/72">{x.category}</p>
+                <h3 className="font-display text-[19px] font-semibold">{x.name}</h3>
+                <p className="mt-1 font-mono text-[10.5px] tracking-[.12em] text-paper/55">{x.category.toUpperCase()}</p>
               </div>
               <StatusBadge status={x.status} />
             </div>
-            <p className="mt-3 text-[15.5px] leading-[1.55] text-paper/80">{x.desc}</p>
-            <dl className="mt-4 grid gap-3 text-[15px]">
+            <p className="mt-3 text-[15px] leading-[1.55] text-paper/75">{x.desc}</p>
+            <dl className="mt-4 grid gap-3 border-t border-paper/8 pt-4 text-[14.5px]">
               <div>
-                <dt className="text-sm font-semibold text-paper/72">Available actions</dt>
+                <dt className="font-mono text-[10.5px] tracking-[.12em] text-paper/55">AVAILABLE ACTIONS</dt>
                 <dd className="m-0 mt-1">{x.actions.length ? x.actions.join(", ") : x.status === "Planned" ? "Actions coming soon" : "Used as a customer channel"}</dd>
               </div>
               <div>
-                <dt className="text-sm font-semibold text-paper/72">Setup requirements</dt>
-                <dd className="m-0 mt-1">{x.setup}</dd>
+                <dt className="font-mono text-[10.5px] tracking-[.12em] text-paper/55">SETUP REQUIREMENTS</dt>
+                <dd className="m-0 mt-1 text-paper/80">{x.setup}</dd>
               </div>
             </dl>
           </li>
         ))}
       </ul>
-      {!shown.length && <p className="mt-6 text-paper/80">No match. Ask us about the tool you use.</p>}
-      <p className="mt-8 max-w-[46rem] text-[15.5px] text-paper/72">{s.note}</p>
-    </Surface>
+      {!shown.length && <p className="mt-6 text-center text-paper/80">No match. Ask us about the tool you use.</p>}
+      <p className="mx-auto mt-8 max-w-[46em] text-center text-[15px] text-paper/65">{s.note}</p>
+    </Wrap>
   );
 }
 
@@ -254,131 +198,139 @@ const usd = (n: number) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-
 export function Pricing({ title, body }: { title: string; body: string }) {
   const [cycleKey, setCycleKey] = useState<(typeof billingCycles)[number]["key"]>("monthly");
   const cycle = billingCycles.find((c) => c.key === cycleKey)!;
-  const highlight = ["Bot replies per month", "AI credits per month", "Customer assistants", "Team seats"];
+  const highlight = ["AI credits per month", "Bot replies per month", "Customer assistants", "Team seats"];
   return (
-    <div className="surface-light bg-surface text-ink2">
-      <div className="mx-auto max-w-[1180px] px-5 pt-12 pb-14 sm:px-6 md:pt-20 md:pb-24">
-        <h1 className="max-w-[20ch] text-balance text-[clamp(36px,5.2vw,56px)] leading-[1.06] font-semibold tracking-[-.035em]">{title}</h1>
-        <p className="mt-5 max-w-[40rem] text-[17.5px] leading-[1.6] text-ink2/75">{body}</p>
+    <>
+      <section className="p-4">
+        <div className="relative mx-auto max-w-[1240px] overflow-hidden rounded-[28px] border border-paper/8 bg-ink px-[clamp(24px,4vw,52px)] py-[clamp(36px,5vw,64px)]">
+          <HeroBackdrop focus="60% 30%" waves={2} waveHeight="h-40" />
+          <div className="relative max-w-[46em]">
+            <span className="rounded-full bg-teal px-[11px] py-1.5 font-mono text-[10.5px] font-bold tracking-[.12em] text-ink">PRICING</span>
+            <h1 className="mt-5 max-w-[14em] text-balance font-display text-[clamp(36px,5vw,68px)] leading-[.98] font-semibold tracking-[-.05em]">
+              <AccentTitle title={title} />
+            </h1>
+            <p className="mt-4 max-w-[38em] text-[17px] leading-[1.55] text-paper/72">{body}</p>
+          </div>
+        </div>
+      </section>
 
-        <fieldset className="mt-8 border-0 p-0">
-          <legend className="text-sm font-semibold">Billing period</legend>
-          <div className="mt-3 inline-flex flex-wrap gap-1 rounded-full border border-ink2/20 bg-white p-1">
+      <section>
+        <div className="mx-auto max-w-[1240px] px-6 pt-8 pb-16">
+          <div role="radiogroup" aria-label="Billing period" className="mb-3 grid grid-cols-2 gap-1 rounded-[22px] border border-paper/10 bg-panel p-[5px] sm:inline-flex sm:rounded-full">
             {billingCycles.map((c) => (
-              <label key={c.key} className={cx("cursor-pointer rounded-full px-4 py-2 text-[15px] font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-mint-deep", cycleKey === c.key ? "bg-ink2 text-paper" : "text-ink2")}>
-                <input type="radio" name="billing" value={c.key} checked={cycleKey === c.key} onChange={() => setCycleKey(c.key)} className="sr-only" />
+              <button
+                key={c.key}
+                type="button"
+                role="radio"
+                aria-checked={cycle.key === c.key}
+                onClick={() => setCycleKey(c.key)}
+                className={cx(
+                  "flex min-h-11 flex-col items-center justify-center gap-1 rounded-[18px] border-0 px-3 py-2.5 text-sm font-semibold sm:flex-row sm:gap-2 sm:rounded-full sm:px-[18px]",
+                  cycle.key === c.key ? "bg-paper text-ink" : "bg-transparent text-paper/75",
+                )}
+              >
                 {c.label}
-                {c.badge && <span className={cx("ml-1.5 text-xs", cycleKey === c.key ? "text-teal" : "text-mint-deep")}>{c.badge}</span>}
-              </label>
+                {c.badge && <span className="rounded-full bg-teal px-[7px] py-[3px] font-mono text-[10.5px] font-bold text-ink">{c.badge}</span>}
+              </button>
             ))}
           </div>
-        </fieldset>
-        {cycle.months > 1 && (
-          <p className="mt-3 max-w-[44rem] text-[15px] text-ink2/75">
-            Prepaid {cycle.label.toLowerCase()} terms are arranged with our team. AI credits and other allowances still reset every month.
+          <p className="mb-6 min-h-[1.5em] text-[14px] text-paper/65">
+            {cycle.months > 1 ? `Prepaid ${cycle.label.toLowerCase()} terms are arranged with our team. AI credits and other allowances still reset every month.` : "Billed monthly in USD."}
           </p>
-        )}
+          <div className="grid grid-cols-1 items-stretch gap-4 min-[820px]:grid-cols-3">
+            {plans.map((p) => {
+              const monthly = p.n * (1 - cycle.discount);
+              return (
+                <div key={p.name} className="flex flex-col rounded-3xl border border-paper/14 bg-card px-6 pt-[26px] pb-6">
+                  <h2 className="font-display text-[22px] font-bold tracking-[-.02em]">{p.name}</h2>
+                  <p className="mt-1.5 text-[14px] leading-[1.45] text-paper/70">{p.desc}</p>
+                  {cycle.discount > 0 && <p className="mt-[18px] font-mono text-sm text-paper/55 line-through">{usd(p.n)}</p>}
+                  <p className={cx("flex items-baseline gap-1.5 whitespace-nowrap", cycle.discount > 0 ? "mt-1" : "mt-[18px]")}>
+                    <span className="font-mono text-[clamp(26px,2.4vw,32px)] font-bold tracking-[-.02em]">{usd(monthly)}</span>
+                    <span className="text-[13px] text-paper/65">/month</span>
+                  </p>
+                  <p className="mt-1.5 font-mono text-[10.5px] tracking-[.1em] text-paper/60">
+                    {cycle.months === 1 ? "BILLED MONTHLY" : `${usd(monthly * cycle.months)} DUE EVERY ${cycle.months === 12 ? "YEAR" : cycle.months + " MONTHS"}`}
+                  </p>
+                  <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-paper/10 bg-paper/10">
+                    {allowanceRows
+                      .filter(([l]) => highlight.includes(l))
+                      .map(([l, get]) => (
+                        <div key={l} className="bg-card px-3.5 py-3">
+                          <dd className="m-0 font-mono text-[15px] font-bold">{get(p)}</dd>
+                          <dt className="mt-0.5 text-[12px] text-paper/65">{l.replace(" per month", " / month")}</dt>
+                        </div>
+                      ))}
+                  </dl>
+                  <Link href={`/demo?plan=${p.name.toLowerCase()}`} className="mt-5 block rounded-full bg-paper px-[18px] py-3.5 text-center text-[15px] font-semibold text-ink hover:opacity-88">
+                    Discuss {p.name}
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
 
-        <ul className="m-0 mt-8 grid list-none gap-5 p-0 lg:grid-cols-3">
-          {plans.map((p) => {
-            const monthly = p.n * (1 - cycle.discount);
-            return (
-              <li key={p.name} className="flex flex-col rounded-2xl border border-ink2/15 bg-white p-6">
-                <h2 className="text-[22px] font-semibold">{p.name}</h2>
-                <p className="mt-2 min-h-[3em] text-[16px] leading-[1.5] text-ink2/75">{p.desc}</p>
-                <p className="mt-5">
-                  <span className="text-[44px] leading-none font-semibold tracking-[-.03em]">{usd(monthly)}</span>
-                  <span className="ml-1.5 text-ink2/75">per month</span>
-                </p>
-                <p className="mt-2 min-h-[1.5em] text-[15px] text-ink2/75">
-                  {cycle.months === 1 ? (
-                    "Billed monthly in USD"
-                  ) : (
-                    <>
-                      <s className="mr-1.5">{usd(p.n)}</s>
-                      {usd(monthly * cycle.months)} due every {cycle.months} months
-                    </>
-                  )}
-                </p>
-                <dl className="mt-5 grid gap-2 border-t border-ink2/12 pt-5 text-[15.5px]">
-                  {allowanceRows
-                    .filter(([label]) => highlight.includes(label))
-                    .map(([label, get]) => (
-                      <div key={label} className="flex justify-between gap-4">
-                        <dt className="text-ink2/75">{label}</dt>
-                        <dd className="m-0 font-semibold">{get(p)}</dd>
-                      </div>
-                    ))}
-                </dl>
-                <Link
-                  href={`/demo?plan=${p.name.toLowerCase()}`}
-                  className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-teal px-6 py-3 text-[15.5px] font-semibold text-ink hover:bg-[#33cfb9]"
-                >
-                  Discuss {p.name}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        <h2 className="mt-16 text-[clamp(26px,3vw,34px)] font-semibold tracking-[-.02em]">Compare included usage</h2>
-        <div className="mt-6 overflow-x-auto rounded-2xl border border-ink2/15 bg-white">
-          <table className="w-full min-w-[34rem] border-collapse text-left text-[16px]">
-            <caption className="sr-only">Included monthly usage by plan</caption>
-            <thead>
-              <tr className="border-b border-ink2/15">
-                <th scope="col" className="px-5 py-4 font-semibold">Allowance</th>
-                {plans.map((p) => (
-                  <th key={p.name} scope="col" className="px-5 py-4 font-semibold">{p.name}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {allowanceRows.map(([label, get]) => (
-                <tr key={label} className="border-b border-ink2/10 last:border-0">
-                  <th scope="row" className="px-5 py-3.5 font-normal text-ink2/80">{label}</th>
+          <h2 className="mt-14 text-center font-display text-[clamp(28px,3.6vw,42px)] leading-none font-semibold tracking-[-.045em]">
+            <AccentTitle title="Compare included usage" />
+          </h2>
+          <div className="mt-8 overflow-x-auto rounded-3xl border border-paper/10">
+            <table className="w-full min-w-[34rem] border-collapse text-left">
+              <caption className="sr-only">Included monthly usage by plan</caption>
+              <thead>
+                <tr className="border-b border-paper/10 font-mono text-[11px] tracking-[.14em] text-paper/55">
+                  <th scope="col" className="px-[26px] py-3.5 font-normal">ALLOWANCE</th>
                   {plans.map((p) => (
-                    <td key={p.name} className="px-5 py-3.5 font-medium">{get(p)}</td>
+                    <th key={p.name} scope="col" className="px-[26px] py-3.5 font-normal">{p.name.toUpperCase()}</th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {allowanceRows.map(([label, get]) => (
+                  <tr key={label} className="border-b border-paper/7 last:border-0 hover:bg-panel">
+                    <th scope="row" className="px-[26px] py-4 text-[15px] font-normal text-paper/75">{label}</th>
+                    {plans.map((p) => (
+                      <td key={p.name} className="px-[26px] py-4 font-mono text-[15px] font-bold">{get(p)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-6 text-center font-mono text-[11px] tracking-[.1em] text-paper/55">PRICES IN USD · AI CREDITS RESET MONTHLY · WHATSAPP CHARGES ARE BILLED SEPARATELY BY META</p>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
 
 // ---------- Forms ----------
 
-/** Reads one query parameter after hydration (null on the server). */
 function useQueryParam(name: string) {
   return useSyncExternalStore(noSubscribe, () => new URLSearchParams(location.search).get(name), () => null);
 }
 
-function Field({ label, optional, children, hint }: { label: string; optional?: boolean; children: React.ReactNode; hint?: string }) {
+const fieldLabel = "font-mono text-[10.5px] tracking-[.12em]";
+
+function Field({ label, optional, children, hint, dark = true }: { label: string; optional?: boolean; children: React.ReactNode; hint?: string; dark?: boolean }) {
   return (
-    <label className="grid gap-1.5">
-      <span className="text-[15px] font-semibold">
-        {label}
-        {optional && <span className="font-normal opacity-75"> (optional)</span>}
+    <label className="grid gap-2">
+      <span className={cx(fieldLabel, dark ? "text-paper/65" : "text-ink/65")}>
+        {label.toUpperCase()}
+        {optional && " (OPTIONAL)"}
       </span>
       {children}
-      {hint && <span className="text-sm opacity-75">{hint}</span>}
+      {hint && <span className={cx("text-[13.5px] leading-snug", dark ? "text-paper/65" : "text-ink/70")}>{hint}</span>}
     </label>
   );
 }
 
 function FormError({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className="m-0 rounded-xl border border-[#b42318]/40 bg-[#fdecea] px-4 py-3 text-[15px] text-[#7a1a12]">
+    <p role="alert" className="m-0 rounded-xl border border-[#b42318]/40 bg-[#fdecea] px-4 py-3 text-[14.5px] text-[#7a1a12]">
       {children}
     </p>
   );
 }
-
-const submitClass = "inline-flex min-h-12 w-full items-center justify-center rounded-full bg-teal px-6 py-3 text-[15.5px] font-semibold text-ink disabled:opacity-60 sm:w-auto";
 
 export function Contact({ s }: { s: { title: string; body: string; reasons: string[]; helper: string } }) {
   const param = useQueryParam("reason");
@@ -386,29 +338,31 @@ export function Contact({ s }: { s: { title: string; body: string; reasons: stri
   const [picked, setPicked] = useState<number | null>(null);
   const reason = picked ?? fromParam;
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const L = inputClass.light;
+  const D = inputClass.dark;
   return (
-    <div className="surface-light bg-surface text-ink2">
-      <div className="mx-auto grid max-w-[1180px] gap-12 px-5 pt-12 pb-16 sm:px-6 md:pt-20 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
-        <div>
-          <h1 className="text-balance text-[clamp(36px,5vw,52px)] leading-[1.06] font-semibold tracking-[-.035em]">{s.title}</h1>
-          <p className="mt-5 text-[17.5px] leading-[1.6] text-ink2/75">{s.body}</p>
-          <div className="mt-10 rounded-2xl bg-forest p-6 text-paper">
-            <p className="m-0 text-[19px] font-semibold">Prefer to walk through the product?</p>
+    <section className="p-4">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] overflow-hidden rounded-[28px]">
+        <div className="px-[clamp(24px,4vw,44px)] py-14 text-ink teal-dots">
+          <span className="font-mono text-[11.5px] tracking-[.16em]">TALK TO SUUPER</span>
+          <h1 className="mt-4 font-display text-[clamp(36px,4.8vw,60px)] leading-[.96] font-bold tracking-[-.05em]">{s.title}</h1>
+          <p className="mt-[18px] text-lg leading-normal">{s.body}</p>
+          <div className="mt-10 rounded-[22px] bg-ink p-6 text-paper">
+            <p className="m-0 font-display text-[20px] font-semibold">Prefer to walk through the product?</p>
             <Link href="/demo" className="mt-4 inline-flex min-h-12 items-center rounded-full bg-teal px-6 py-3 font-semibold text-ink">
               Book a demo
             </Link>
           </div>
         </div>
-        <div className="rounded-2xl border border-ink2/15 bg-white p-5 sm:p-8">
+        <div className="bg-panel px-[clamp(24px,4vw,44px)] py-14">
           {state === "sent" ? (
-            <div role="status" className="py-10">
-              <p className="m-0 text-[24px] font-semibold">Your message has been sent.</p>
-              <p className="mt-3 text-[17px] text-ink2/75">We will reply using the email address you provided.</p>
+            <div role="status" className="flex animate-[pop_.4s_both] flex-col items-start gap-3.5">
+              <span className="grid size-[52px] place-items-center rounded-[16px_16px_16px_4px] bg-teal text-[22px] font-bold text-ink">✓</span>
+              <p className="m-0 font-display text-[30px] font-bold tracking-[-.03em]">Your message has been sent.</p>
+              <p className="m-0 text-[15.5px] leading-[1.55] text-paper/75">We will reply using the email address you provided.</p>
             </div>
           ) : (
             <form
-              className="grid gap-5"
+              className="flex flex-col gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 setState("sending");
@@ -419,70 +373,66 @@ export function Contact({ s }: { s: { title: string; body: string; reasons: stri
             >
               <input {...honeypotProps} />
               <fieldset className="m-0 border-0 p-0">
-                <legend className="text-[15px] font-semibold">What is your message about?</legend>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <legend className={cx(fieldLabel, "text-paper/65")}>WHAT IS YOUR MESSAGE ABOUT?</legend>
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   {s.reasons.map((r, i) => (
-                    <label key={r} className={cx("flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 text-[15.5px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-mint-deep", reason === i ? "border-ink2 bg-surface font-semibold" : "border-ink2/20")}>
-                      <input type="radio" name="reasonChoice" value={r} checked={reason === i} onChange={() => setPicked(i)} className="accent-[#0a6f5f]" />
+                    <label key={r} className={cx("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border px-4 text-sm font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal", reason === i ? "border-teal bg-teal text-ink" : "border-paper/20 text-paper")}>
+                      <input type="radio" name="reasonChoice" value={r} checked={reason === i} onChange={() => setPicked(i)} className="sr-only" />
                       {r}
                     </label>
                   ))}
                 </div>
               </fieldset>
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Name">
-                  <input required name="name" autoComplete="name" className={L} />
+                  <input required name="name" autoComplete="name" className={D} />
                 </Field>
                 <Field label="Email">
-                  <input required name="email" type="email" autoComplete="email" className={L} />
+                  <input required name="email" type="email" autoComplete="email" className={D} />
                 </Field>
                 <Field label="Business or agency name">
-                  <input name="company" autoComplete="organization" className={L} />
+                  <input name="company" autoComplete="organization" className={D} />
                 </Field>
                 <Field label="Website" optional>
-                  <input name="website" type="url" inputMode="url" autoComplete="url" placeholder="https://" className={L} />
+                  <input name="website" type="url" inputMode="url" autoComplete="url" placeholder="https://" className={D} />
                 </Field>
               </div>
               {reason === 2 && (
                 <Field label="Page or feature" optional>
-                  <input name="page" className={L} />
+                  <input name="page" className={D} />
                 </Field>
               )}
               <Field label="What do you need help with?" hint={reason === 2 ? s.helper : undefined}>
-                <textarea required name="message" rows={5} className={cx(L, "resize-y")} />
+                <textarea required name="message" rows={5} className={cx(D, "resize-y")} />
               </Field>
               {state === "error" && <FormError>Your message could not be sent. Please try again.</FormError>}
-              <div>
-                <button type="submit" disabled={state === "sending"} className={submitClass}>
-                  {state === "sending" ? "Sending…" : "Send message"}
-                </button>
-              </div>
+              <button type="submit" disabled={state === "sending"} className="mt-1.5 min-h-12 rounded-full border-0 bg-teal p-4 text-base font-semibold text-ink disabled:opacity-60">
+                {state === "sending" ? "Sending…" : "Send message"}
+              </button>
             </form>
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
-export function Apply({ s }: { s: ApplySection }) {
+export function Apply({ s, band, num }: { s: ApplySection; band: Band; num: string }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const D = inputClass.dark;
+  const L = inputClass.light;
   return (
-    <Surface id={s.id}>
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
-        <div>
-          <H2>{s.title}</H2>
-          <p className="mt-4 text-[17px] leading-[1.6] text-paper/72">{s.body}</p>
-        </div>
+    <Wrap band={band} id={s.id}>
+      <SectionHeader num={num} kicker="AGENCY PILOT" title={s.title} sub={s.body} />
+      <div className="mx-auto mt-10 max-w-[760px] rounded-[28px] bg-paper p-[clamp(24px,3.5vw,40px)] text-ink">
         {state === "sent" ? (
-          <div role="status" className="rounded-2xl border border-paper/15 p-8">
-            <p className="m-0 text-[22px] font-semibold">Thanks for your interest.</p>
-            <p className="mt-3 text-[17px] text-paper/80">We have received your application and will contact you about the next step.</p>
+          <div role="status" className="flex flex-col items-start gap-4 py-6">
+            <span className="grid size-14 place-items-center rounded-full bg-teal text-[26px] font-bold">✓</span>
+            <p className="m-0 font-display text-[32px] font-semibold tracking-[-.04em]">Thanks for your interest.</p>
+            <p className="m-0 text-base leading-[1.55] text-ink/75">We have received your application and will contact you about the next step.</p>
           </div>
         ) : (
           <form
-            className="grid gap-5"
+            className="grid gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               setState("sending");
@@ -492,35 +442,33 @@ export function Apply({ s }: { s: ApplySection }) {
             }}
           >
             <input {...honeypotProps} />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Agency name">
-                <input required name="company" autoComplete="organization" className={D} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Agency name" dark={false}>
+                <input required name="company" autoComplete="organization" className={L} />
               </Field>
-              <Field label="Website">
-                <input name="website" type="url" inputMode="url" autoComplete="url" placeholder="https://" className={D} />
+              <Field label="Website" dark={false}>
+                <input name="website" type="url" inputMode="url" autoComplete="url" placeholder="https://" className={L} />
               </Field>
-              <Field label="Work email">
-                <input required name="email" type="email" autoComplete="email" className={D} />
+              <Field label="Work email" dark={false}>
+                <input required name="email" type="email" autoComplete="email" className={L} />
               </Field>
-              <Field label="Main client industry">
-                <input name="industry" className={D} />
+              <Field label="Main client industry" dark={false}>
+                <input name="industry" className={L} />
               </Field>
             </div>
-            <Field label="First workflow to offer">
-              <input name="workflow" placeholder="For example: answer service questions and collect quote requests" className={D} />
+            <Field label="First workflow to offer" dark={false}>
+              <input name="workflow" placeholder="For example: answer service questions and collect quote requests" className={L} />
             </Field>
-            <Field label="Message" optional>
-              <textarea name="message" rows={4} className={cx(D, "resize-y")} />
+            <Field label="Message" optional dark={false}>
+              <textarea name="message" rows={4} className={cx(L, "resize-y")} />
             </Field>
             {state === "error" && <FormError>We could not send your application. Please try again.</FormError>}
-            <div>
-              <button type="submit" disabled={state === "sending"} className={submitClass}>
-                {state === "sending" ? "Sending…" : "Apply for the pilot"}
-              </button>
-            </div>
+            <button type="submit" disabled={state === "sending"} className="mt-1 min-h-12 w-full rounded-full border-0 bg-ink p-4 text-[15px] font-semibold text-paper disabled:opacity-60">
+              {state === "sending" ? "Sending…" : "Apply for the pilot"}
+            </button>
           </form>
         )}
       </div>
-    </Surface>
+    </Wrap>
   );
 }

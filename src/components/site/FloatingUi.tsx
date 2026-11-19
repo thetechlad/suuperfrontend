@@ -37,14 +37,15 @@ export function FloatingUi() {
         <div
           role="region"
           aria-label="Cookie choice"
-          className="fixed inset-x-3 bottom-3 z-90 animate-pop rounded-2xl bg-surface p-4 text-ink2 shadow-[0_20px_50px_rgba(0,0,0,.5)] sm:right-auto sm:left-4 sm:w-[25rem] sm:p-5"
+          className="fixed inset-x-3 bottom-3 z-90 animate-[pop_.4s_.8s_both] rounded-[20px] bg-paper p-5 text-ink shadow-[0_24px_60px_rgba(0,0,0,.5)] sm:right-auto sm:left-4 sm:w-[380px]"
         >
-          <p className="m-0 text-[15px] leading-[1.5]">{shared.cookieText}</p>
+          <p className="m-0 font-display text-[17px] font-semibold">We use cookies</p>
+          <p className="mt-2 text-[13.5px] leading-normal text-ink/75">{shared.cookieText}</p>
           <div className="mt-3.5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => saveConsent(false, false)} className="min-h-11 flex-1 rounded-full border border-ink2/40 px-4 text-[15px] font-semibold">
+            <button type="button" onClick={() => saveConsent(false, false)} className="min-h-11 flex-1 rounded-full border border-ink/25 px-4 text-sm font-semibold">
               Essential only
             </button>
-            <button type="button" onClick={() => saveConsent(true, true)} className="min-h-11 flex-1 rounded-full bg-ink2 px-4 text-[15px] font-semibold text-paper">
+            <button type="button" onClick={() => saveConsent(true, true)} className="min-h-11 flex-1 rounded-full bg-ink px-4 text-sm font-semibold text-paper">
               Accept all
             </button>
             <button type="button" onClick={() => setPrefsOpen(true)} className="min-h-11 w-full rounded-full px-2 text-[15px] font-semibold underline underline-offset-4">
@@ -73,9 +74,9 @@ export function FloatingUi() {
             aria-label={widgetOpen ? "Close the demo chat" : "Open a scripted demo chat"}
             aria-expanded={widgetOpen}
             onClick={() => setWidgetOpen((o) => !o)}
-            className="size-14 rounded-[18px_18px_18px_6px] bg-teal text-[15px] font-bold text-ink shadow-[0_14px_34px_rgba(0,194,168,.3)]"
+            className="size-[60px] rounded-[20px_20px_20px_6px] border-0 bg-teal font-mono text-[15px] font-bold text-ink shadow-[0_18px_40px_rgba(0,194,168,.35)]"
           >
-            {widgetOpen ? "✕" : "Demo"}
+            {widgetOpen ? "✕" : "AI"}
           </button>
         </div>
       )}
@@ -93,11 +94,11 @@ function Preferences({ current, onClose }: { current: ReturnType<typeof consentV
     return () => d?.close();
   }, []);
   const row = (label: string, body: string, on: boolean, set?: (v: boolean) => void) => (
-    <label className="flex items-start gap-3 border-t border-ink2/12 py-4">
-      <input type="checkbox" checked={on} disabled={!set} onChange={(e) => set?.(e.target.checked)} className="mt-1 size-5 flex-none accent-[#0a6f5f]" />
+    <label className="flex items-start gap-3 border-t border-ink/12 py-4">
+      <input type="checkbox" checked={on} disabled={!set} onChange={(e) => set?.(e.target.checked)} className="mt-1 size-5 flex-none accent-[#00897a]" />
       <span>
         <span className="block font-semibold">{label}</span>
-        <span className="mt-1 block text-[15px] leading-[1.5] text-ink2/75">{body}</span>
+        <span className="mt-1 block text-[15px] leading-[1.5] text-ink/75">{body}</span>
       </span>
     </label>
   );
@@ -106,10 +107,10 @@ function Preferences({ current, onClose }: { current: ReturnType<typeof consentV
       ref={dialog}
       aria-labelledby="cookie-title"
       onCancel={onClose}
-      className="m-auto w-[min(32rem,calc(100vw-24px))] rounded-2xl bg-surface p-6 text-ink2 backdrop:bg-black/60"
+      className="m-auto w-[min(32rem,calc(100vw-24px))] rounded-[22px] bg-paper p-6 text-ink backdrop:bg-black/60"
     >
-      <h2 id="cookie-title" className="m-0 text-[22px] font-semibold">Cookie preferences</h2>
-      <p className="mt-2 text-[15px] leading-[1.5] text-ink2/75">Choose which optional cookies we may use. You can change this at any time from the link at the bottom of every page.</p>
+      <h2 id="cookie-title" className="m-0 font-display text-[22px] font-semibold">Cookie preferences</h2>
+      <p className="mt-2 text-[15px] leading-[1.5] text-ink/75">Choose which optional cookies we may use. You can change this at any time from the link at the bottom of every page.</p>
       <div className="mt-4">
         {row("Essential", "Keeps the site working, for example remembering this choice. Always on.", true)}
         {row("Analytics", "Helps us understand which pages are useful (Google Analytics).", analytics, setAnalytics)}
@@ -122,11 +123,11 @@ function Preferences({ current, onClose }: { current: ReturnType<typeof consentV
             saveConsent(analytics, ads);
             onClose();
           }}
-          className="min-h-11 flex-1 rounded-full bg-ink2 px-5 font-semibold text-paper"
+          className="min-h-11 flex-1 rounded-full bg-ink px-5 font-semibold text-paper"
         >
           Save choices
         </button>
-        <button type="button" onClick={onClose} className="min-h-11 rounded-full border border-ink2/40 px-5 font-semibold">
+        <button type="button" onClick={onClose} className="min-h-11 rounded-full border border-ink/25 px-5 font-semibold">
           Cancel
         </button>
       </div>
@@ -142,9 +143,12 @@ function ChatWidget() {
   }, [asked]);
   return (
     <div role="dialog" aria-label="Scripted demo chat" className="w-[min(22rem,calc(100vw-24px))] animate-pop overflow-hidden rounded-2xl border border-paper/15 bg-ink shadow-[0_30px_70px_rgba(0,0,0,.6)]">
-      <div className="bg-forest px-4 py-3.5">
-        <p className="m-0 font-semibold">Scripted demo</p>
-        <p className="m-0 mt-0.5 text-sm text-paper/80">Sample clothing store. Answers are pre-written examples.</p>
+      <div className="flex items-center gap-3 px-[18px] py-4 text-ink teal-dots-sm">
+        <span className="size-[34px] flex-none rounded-[12px_12px_12px_4px] bg-ink" />
+        <span>
+          <span className="block font-display text-base font-bold">Suuper demo</span>
+          <span className="mt-0.5 block font-mono text-[10px] tracking-[.1em]">SCRIPTED DEMO · SAMPLE CLOTHING STORE</span>
+        </span>
       </div>
       <div ref={scroller} aria-live="polite" className="flex max-h-80 min-h-[180px] flex-col gap-2.5 overflow-y-auto p-4 text-[15px] leading-normal">
         <p className="m-0 max-w-[88%] self-start rounded-[14px_14px_14px_4px] bg-panel px-3.5 py-2.5">Choose a question a customer might ask.</p>

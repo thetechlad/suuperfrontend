@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import type { BookSection } from "@/content/types";
-import { cx, inputClass } from "@/components/ui";
+import { AccentTitle, cx, inputClass } from "@/components/ui";
 import { honeypotProps, submitLead } from "@/lib/leads";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -47,32 +47,37 @@ export function Book({ s }: { s: BookSection }) {
   };
 
   return (
-    <div className="surface-light bg-surface text-ink2">
-      <div className="mx-auto grid max-w-[1180px] gap-12 px-5 pt-10 pb-16 sm:px-6 md:pt-16 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
-        <div>
-          <h1 className="text-balance text-[clamp(34px,4.6vw,50px)] leading-[1.06] font-semibold tracking-[-.035em]">{s.title}</h1>
-          <p className="mt-5 text-[17.5px] leading-[1.6] text-ink2/75">{s.body}</p>
-          <h2 className="mt-10 text-[19px] font-semibold">What we will cover</h2>
-          <ul className="m-0 mt-4 flex list-none flex-col gap-2.5 p-0 text-[16.5px]">
-            {s.cover.map((c) => (
-              <li key={c} className="flex gap-3">
-                <span aria-hidden className="text-mint-deep">✓</span>
-                {c}
-              </li>
-            ))}
-          </ul>
-          <h2 className="mt-10 text-[19px] font-semibold">Preparation</h2>
-          <p className="mt-3 text-[16.5px] leading-[1.6] text-ink2/80">{s.prep}</p>
-          <p className="mt-8 text-[15px] text-ink2/75">{s.qualifier}</p>
+    <section className="p-4">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] gap-3">
+        <div className="relative overflow-hidden rounded-[28px] border border-paper/8 bg-ink bg-[radial-gradient(rgb(247_246_242/.09)_1px,transparent_1px)] bg-size-[22px_22px] p-[clamp(28px,4vw,52px)]">
+          <div aria-hidden className="absolute -top-[20%] -right-[20%] h-3/5 w-[70%] bg-[radial-gradient(closest-side,rgb(0_194_168/.25),transparent)] blur-[20px]" />
+          <div className="relative">
+            <span className="font-mono text-[11px] tracking-[.16em] text-teal">BOOK A DEMO · 30 MIN</span>
+            <h1 className="mt-4 text-balance font-display text-[clamp(36px,4.6vw,58px)] leading-[.98] font-semibold tracking-[-.05em]">
+              <AccentTitle title={s.title} />
+            </h1>
+            <p className="mt-[18px] max-w-[30em] text-[17px] leading-[1.55] text-paper/72">{s.body}</p>
+            <p className="mt-8 font-mono text-[11px] tracking-[.14em] text-paper/60">WHAT WE WILL COVER</p>
+            <ul className="mt-3 flex flex-col gap-3">
+              {s.cover.map((c) => (
+                <li key={c} className="flex items-start gap-3 text-[15px] leading-normal">
+                  <span aria-hidden className="grid size-[22px] flex-none place-items-center rounded-full bg-teal/18 text-xs font-bold text-teal">✓</span>
+                  {c}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 font-mono text-[11px] tracking-[.14em] text-paper/60">PREPARATION</p>
+            <p className="mt-3 text-[15px] leading-[1.6] text-paper/80">{s.prep}</p>
+            <p className="mt-6 text-[14px] text-paper/65">{s.qualifier}</p>
+          </div>
         </div>
-
-        <div className="rounded-2xl border border-ink2/15 bg-white p-5 sm:p-8">
+        <div className="rounded-[28px] bg-paper p-[clamp(24px,3.5vw,40px)] text-ink">
           {state === "sent" ? (
             <div role="status" className="py-10">
               <p className="m-0 text-[24px] font-semibold">Your request has been sent.</p>
-              <p className="mt-3 text-[17px] leading-[1.6] text-ink2/80">We will email you to confirm the time and joining details.</p>
+              <p className="mt-3 text-[17px] leading-[1.6] text-ink/80">We will email you to confirm the time and joining details.</p>
               {date && time && (
-                <p className="mt-4 text-[16px] text-ink2/75">
+                <p className="mt-4 text-[16px] text-ink/75">
                   You requested {longDate} at {time} ({tz}).
                 </p>
               )}
@@ -85,17 +90,17 @@ export function Book({ s }: { s: BookSection }) {
                   {MONTHS[first.getMonth()]} {first.getFullYear()}
                 </span>
                 <span className="flex gap-2">
-                  <button type="button" aria-label="Previous month" disabled={month === 0} onClick={() => changeMonth(month - 1)} className="size-11 rounded-full border border-ink2/25 disabled:opacity-35">
+                  <button type="button" aria-label="Previous month" disabled={month === 0} onClick={() => changeMonth(month - 1)} className="size-11 rounded-full border border-ink/25 disabled:opacity-35">
                     ‹
                   </button>
-                  <button type="button" aria-label="Next month" disabled={month === 2} onClick={() => changeMonth(month + 1)} className="size-11 rounded-full border border-ink2/25 disabled:opacity-35">
+                  <button type="button" aria-label="Next month" disabled={month === 2} onClick={() => changeMonth(month + 1)} className="size-11 rounded-full border border-ink/25 disabled:opacity-35">
                     ›
                   </button>
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-7 gap-1 text-center" role="group" aria-label="Available days">
                 {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
-                  <span key={d} aria-hidden className="py-1 text-xs font-semibold text-ink2/75">
+                  <span key={d} aria-hidden className="py-1 text-xs font-semibold text-ink/75">
                     {d}
                   </span>
                 ))}
@@ -119,7 +124,7 @@ export function Book({ s }: { s: BookSection }) {
                       }}
                       className={cx(
                         "aspect-square min-h-10 rounded-lg text-[15px]",
-                        on ? "bg-ink2 font-semibold text-paper" : off ? "cursor-default text-ink2/30" : "bg-[#e3f4ee] font-semibold hover:bg-[#cdeee2]",
+                        on ? "bg-ink font-semibold text-paper" : off ? "cursor-default text-ink/30" : "bg-teal/16 font-semibold hover:bg-teal/30",
                       )}
                     >
                       {i + 1}
@@ -128,7 +133,7 @@ export function Book({ s }: { s: BookSection }) {
                 })}
               </div>
 
-              <h2 className={cx("mt-8 text-[19px] font-semibold", !date && "text-ink2/65")}>2. Choose a time</h2>
+              <h2 className={cx("mt-8 text-[19px] font-semibold", !date && "text-ink/65")}>2. Choose a time</h2>
               {date ? (
                 <div className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2" role="group" aria-label={`Times on ${longDate}`}>
                   {SLOTS.map((t) => (
@@ -137,23 +142,23 @@ export function Book({ s }: { s: BookSection }) {
                       type="button"
                       aria-pressed={time === t}
                       onClick={() => setTime(t)}
-                      className={cx("min-h-11 rounded-lg border px-2 text-[15px] font-semibold", time === t ? "border-ink2 bg-ink2 text-paper" : "border-ink2/20 hover:border-ink2")}
+                      className={cx("min-h-11 rounded-lg border px-2 text-[15px] font-semibold", time === t ? "border-ink bg-ink text-paper" : "border-ink/20 hover:border-ink")}
                     >
                       {t}
                     </button>
                   ))}
                 </div>
               ) : (
-                <p className="mt-2 text-[15px] text-ink2/75">Choose a day first.</p>
+                <p className="mt-2 text-[15px] text-ink/75">Choose a day first.</p>
               )}
 
-              <p className="mt-6 rounded-xl bg-surface px-4 py-3 text-[15.5px]" aria-live="polite">
+              <p className="mt-6 rounded-xl bg-ink/5 px-4 py-3 text-[15.5px]" aria-live="polite">
                 <span className="font-semibold">Requested time: </span>
                 {date && time ? `${longDate}, ${time}` : date ? `${longDate}, choose a time` : "not chosen yet"}
-                <span className="block text-sm text-ink2/75">Times are shown in your time zone: {tz}</span>
+                <span className="block text-sm text-ink/75">Times are shown in your time zone: {tz}</span>
               </p>
 
-              <h2 className={cx("mt-8 text-[19px] font-semibold", !time && "text-ink2/65")}>3. Tell us about your business</h2>
+              <h2 className={cx("mt-8 text-[19px] font-semibold", !time && "text-ink/65")}>3. Tell us about your business</h2>
               {time ? (
                 <form
                   className="mt-4 grid gap-5"
@@ -189,8 +194,8 @@ export function Book({ s }: { s: BookSection }) {
                     <legend className="text-[15px] font-semibold">Which describes you?</legend>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {(["business", "agency"] as const).map((a) => (
-                        <label key={a} className={cx("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-4 text-[15.5px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-mint-deep", audience === a ? "border-ink2 font-semibold" : "border-ink2/20")}>
-                          <input type="radio" name="audienceChoice" value={a} checked={audience === a} onChange={() => setPicked(a)} className="accent-[#0a6f5f]" />
+                        <label key={a} className={cx("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl border px-4 text-[15.5px] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal-deep", audience === a ? "border-ink font-semibold" : "border-ink/20")}>
+                          <input type="radio" name="audienceChoice" value={a} checked={audience === a} onChange={() => setPicked(a)} className="accent-[#00897a]" />
                           {a === "business" ? "I run a business" : "I run an agency"}
                         </label>
                       ))}
@@ -220,18 +225,18 @@ export function Book({ s }: { s: BookSection }) {
                     </p>
                   )}
                   <div>
-                    <button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-teal px-6 py-3 text-[15.5px] font-semibold text-ink disabled:opacity-60 sm:w-auto">
+                    <button type="submit" disabled={state === "sending"} className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-ink px-6 py-3 text-[15px] font-semibold text-paper disabled:opacity-60">
                       {state === "sending" ? "Sending…" : "Request this demo time"}
                     </button>
                   </div>
                 </form>
               ) : (
-                <p className="mt-2 text-[15px] text-ink2/75">Choose a time first.</p>
+                <p className="mt-2 text-[15px] text-ink/75">Choose a time first.</p>
               )}
             </>
           )}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

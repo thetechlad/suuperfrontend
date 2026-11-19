@@ -16,8 +16,10 @@ import type {
   Guide,
   Industry,
   Integration,
+  MegaGroup,
   NavItem,
   Plan,
+  ResourceTile,
   Section,
 } from "./types";
 
@@ -83,27 +85,75 @@ export const videos = {
 
 // ---------- Navigation ----------
 
-export const nav: { product: NavItem[]; solutions: NavItem[] } = {
+const img = (name: string) => `/images/${name}.jpg`;
+
+export const nav: { product: NavItem[]; solutions: NavItem[]; company: NavItem[] } = {
   product: [
-    { label: "Customer assistant", href: "/chat", desc: "Answers on WhatsApp, website chat and Telegram." },
-    { label: "Conversation inbox", href: "/inbox", desc: "Review chats and take over supported ones." },
-    { label: "Business information", href: "/knowledge", desc: "The sources behind your answers." },
-    { label: "Business apps", href: "/apps", desc: "Leads, appointments, tickets and expenses." },
-    { label: "Automations", href: "/workflows", desc: "Triggers, conditions and actions." },
-    { label: "Team agents", href: "/agents", desc: "Internal AI help with information and tools." },
-    { label: "Integrations", href: "/connectors", desc: "Channels, business tools, MCP and webhooks." },
+    { label: "Customer assistant", href: "/chat", desc: "Answers on WhatsApp, website chat and Telegram.", tag: "AI" },
+    { label: "Conversation inbox", href: "/inbox", desc: "Review chats and take over supported ones.", tag: "INB" },
+    { label: "Business information", href: "/knowledge", desc: "The sources behind your answers.", tag: "KB" },
+    { label: "Business apps", href: "/apps", desc: "Leads, appointments, tickets and expenses.", tag: "APP" },
+    { label: "Automations", href: "/workflows", desc: "Triggers, conditions and actions.", tag: "WF" },
+    { label: "Team agents", href: "/agents", desc: "Internal AI help with information and tools.", tag: "AGT" },
+    { label: "Integrations", href: "/connectors", desc: "Channels, business tools, MCP and webhooks.", tag: "INT" },
   ],
   solutions: [
-    { label: "Service businesses", href: "/industries/local", desc: "Service questions and quote requests." },
-    { label: "Online shops", href: "/industries/ecommerce", desc: "Product, delivery and returns questions." },
-    { label: "Clinics", href: "/industries/clinics", desc: "Practical patient enquiries." },
-    { label: "Restaurants", href: "/industries/restaurants", desc: "Menu, hours and table requests." },
-    { label: "Real estate", href: "/industries/realestate", desc: "Property requirements and viewings." },
-    { label: "Gyms and coaches", href: "/industries/gyms", desc: "Memberships, classes and trials." },
+    { label: "Service businesses", href: "/industries/local", desc: "Service questions and quote requests.", tag: "SRV" },
+    { label: "Online shops", href: "/industries/ecommerce", desc: "Product, delivery and returns questions.", tag: "SHP" },
+    { label: "Clinics", href: "/industries/clinics", desc: "Practical patient enquiries.", tag: "CLN" },
+    { label: "Restaurants", href: "/industries/restaurants", desc: "Menu, hours and table requests.", tag: "RST" },
+    { label: "Real estate", href: "/industries/realestate", desc: "Property requirements and viewings.", tag: "RE" },
+    { label: "Gyms and coaches", href: "/industries/gyms", desc: "Memberships, classes and trials.", tag: "GYM" },
+  ],
+  company: [
+    { label: "Agency pilot", href: "/agencies", desc: "Offer Suuper to your clients.", tag: "AGY" },
+    { label: "About", href: "/about", desc: "Why we're building Suuper.", tag: "ABT" },
+    { label: "Security", href: "/security", desc: "Roles, audit log and your data.", tag: "SEC" },
+    { label: "Contact", href: "/contact", desc: "Talk to the team.", tag: "HI" },
   ],
 };
 
-export const industries: Industry[] = nav.solutions.map((n) => ({ key: n.href.split("/").pop()!, name: n.label, href: n.href, desc: n.desc }));
+const industryPhoto: Record<string, string> = {
+  local: img("hvac-technician"), ecommerce: img("warehouse-packing"), clinics: img("clinic-reception"),
+  restaurants: img("bistro-reservations"), realestate: img("apartment-viewing"), gyms: img("gym-floor"),
+};
+export const industries: Industry[] = nav.solutions.map((n) => {
+  const key = n.href.split("/").pop()!;
+  return { key, name: n.label, href: n.href, desc: n.desc, src: industryPhoto[key] };
+});
+
+// Mega menus (original header design).
+export const productGroups: MegaGroup[] = [
+  { label: "Talk to customers", items: ["/chat", "/inbox"] },
+  { label: "Know your business", items: ["/knowledge", "/connectors"] },
+  { label: "Record the work", items: ["/apps"] },
+  { label: "Automate the follow-up", items: ["/workflows", "/agents"] },
+];
+export const productImages: Record<string, string> = {
+  "/chat": img("boutique-assistant"), "/inbox": img("unified-support-desk"), "/connectors": img("coding-workspace"), "/knowledge": img("paperwork-to-digital"),
+  "/apps": img("welcoming-team"), "/workflows": img("workflow-meeting"), "/agents": img("sunrise-tasks"),
+};
+export const industryGroups: MegaGroup[] = [
+  { label: "Appointments", items: ["clinics", "gyms"] },
+  { label: "Commerce and hospitality", items: ["ecommerce", "restaurants"] },
+  { label: "Property and services", items: ["realestate", "local"] },
+];
+export const industryChips: Record<string, string[]> = {
+  clinics: ["Opening hours", "Appointment requests", "Reception handoff"],
+  ecommerce: ["Product questions", "Delivery and returns", "Order lookup"],
+  restaurants: ["Menu", "Table requests", "Opening hours"],
+  realestate: ["Requirements", "Viewing requests", "Follow-up"],
+  gyms: ["Memberships", "Classes", "Trial requests"],
+  local: ["Coverage", "Job details", "Quote requests"],
+};
+export const resourceTiles: ResourceTile[] = [
+  { label: "Guides", href: "/resources", color: "teal", icon: "M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5" },
+  { label: "Agency pilot", href: "/agencies", color: "peach", icon: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.9" },
+  { label: "Pricing", href: "/pricing", color: "mint", icon: "M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z M7 7h.01" },
+  { label: "Security", href: "/security", color: "teal", icon: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" },
+  { label: "About", href: "/about", color: "peach", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0" },
+  { label: "Contact", href: "/contact", color: "mint", icon: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" },
+];
 
 export const footer: FooterColumn[] = [
   { title: "Product", links: nav.product.map((n) => [n.label, n.href] as [string, string]).concat([["Pricing", "/pricing"]]) },
@@ -463,27 +513,26 @@ function readingTime(g: Guide) {
 export const pages: Record<string, Section[]> = {
   home: [
     {
-      type: "pagehero", id: "top",
-      eyebrow: "AI customer assistants for growing businesses",
-      title: "Answer the question. Keep the business moving.",
+      type: "ohero", id: "top",
+      badge: "AI customer assistants for growing businesses",
+      title: "Answer the question. ", accent: "Keep the business moving.",
       body: "Help customers on WhatsApp, your website and Telegram with an assistant that uses your business information. Manage conversations and the work that follows in one workspace.",
+      links: [btn("BOOK A DEMO", DEMO), btn("SEE HOW IT WORKS", "#how")],
       ctas: [BOOK_DEMO, sec("See how it works", "#how")],
+      tagline: "AI EMPLOYEES\nFOR MODERN BUSINESSES",
       note: "Start with one customer workflow. We'll help you set it up.",
-      visual: {
-        kind: "home",
-        step: "Then it's in the conversation inbox",
-        exchange: {
-          channel: "Website chat",
-          lines: [
-            { me: true, text: "Do you deliver to Leeds, and how long does it take?" },
-            { me: false, text: "Yes, we deliver to Leeds. Standard delivery takes 2–3 working days. Would you like the delivery fees for your order size?" },
-          ],
-          caption: "Sample conversation for a demo shop. Not a real customer.",
-        },
-        screen: screens.inboxFilters,
+      qualifier: shared.qualifier,
+      phone: {
+        name: "Sample shop", status: "AI assistant", channel: "WHATSAPP", time: "SAMPLE CONVERSATION",
+        lines: [
+          { me: true, text: "Do you deliver to Leeds, and how long does it take?" },
+          { me: false, text: "Yes, we deliver to Leeds. Standard delivery takes 2–3 working days." },
+          { me: true, text: "Can someone help with a bulk order?" },
+          { me: false, check: "✓ Passed to the team", text: "I've shared this chat with the team. They'll reply here." },
+        ],
       },
+      channels: [{ label: "WHATSAPP", icon: "whatsapp" }, { label: "WEBSITE CHAT", icon: "web" }, { label: "TELEGRAM", icon: "telegram" }],
     },
-    { type: "strip", label: "Customer channels", items: ["WhatsApp", "Website chat", "Telegram"], note: shared.qualifier },
     {
       type: "walk", id: "how",
       title: "See what happens after hello",
@@ -519,7 +568,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", cols: 3,
-      title: "Built around the work your business does",
+      eyebrow: "Solutions", title: "Built around the work your business does",
       items: [
         { title: "Service businesses", body: "Answer service questions and organise quote requests.", link: sec("Explore service businesses", "/industries/local") },
         { title: "Online shops", body: "Help shoppers understand your products and policies.", link: sec("Explore online shops", "/industries/ecommerce") },
@@ -575,7 +624,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", tone: "light", cols: 3,
-      title: "Choose your first channel",
+      eyebrow: "Channels", title: "Choose your first channel",
       items: [
         { title: "WhatsApp", body: "Connect through Meta's Cloud API with the account requirements explained during setup." },
         { title: "Website", body: "Add a chat widget and customise its appearance for your site." },
@@ -616,7 +665,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", cols: 2,
-      title: "Built for the next reply",
+      eyebrow: "Inbox", title: "Built for the next reply",
       items: [
         { title: "Find the conversation you need", body: "Search messages and filter by assistant or channel. Move between all conversations, those needing attention and those already taken over." },
         { title: "Read the context before you respond", body: "See what the customer asked and what the assistant answered. Your team can pick up the conversation with the history in view." },
@@ -641,7 +690,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", tone: "light", cols: 4,
-      title: "Start with what you already have",
+      eyebrow: "Sources", title: "Start with what you already have",
       items: [
         { title: "FAQs", body: "Add direct answers to repeated questions." },
         { title: "Documents", body: "Use the material your team already refers to." },
@@ -667,7 +716,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", tone: "light", cols: 2,
-      title: "Keep it current",
+      eyebrow: "Upkeep", title: "Keep it current",
       items: [
         { title: "Make the source easier to trust", body: "Use clear titles, current prices and one agreed policy for each subject. Remove outdated or conflicting information before testing your assistant." },
         { title: "Review when your business changes", body: "New prices, changed opening hours and revised policies need updated source material. After an update has processed, test the affected questions again." },
@@ -734,7 +783,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", cols: 3,
-      title: "What a team agent does",
+      eyebrow: "Team agents", title: "What a team agent does",
       items: [
         { title: "Find useful information", body: "Attach the knowledge your team needs for recurring questions and tasks. Keep each agent focused on a clear job." },
         { title: "Work with connected tools", body: "Use supported actions to look up information, prepare a response or update a business system. Available actions depend on the tools you connect." },
@@ -793,7 +842,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", tone: "light", cols: 3,
-      title: "Three kinds of connection",
+      eyebrow: "Connections", title: "Three kinds of connection",
       items: [
         { title: "Customer channels", body: "Connect WhatsApp, Telegram or website chat so customers can reach the assistant where you want to launch." },
         { title: "Business tools", body: "Explore supported connections for messaging, email, commerce, CRM and other business tasks. Open an integration to see its available actions and setup requirements." },
@@ -818,7 +867,7 @@ export const pages: Record<string, Section[]> = {
     { type: "pricing", title: "A clear plan for your customer conversations.", body: "Choose the usage allowance that fits your business. Each plan includes the platform; your total cost also depends on the external services you use." },
     {
       type: "features", tone: "light", cols: 4, id: "bill",
-      title: "Understand the whole bill",
+      eyebrow: "Your total cost", title: "Understand the whole bill",
       items: [
         { title: "Your subscription", body: "Pays for your Suuper plan and its included allowances." },
         { title: "Included AI credits", body: "Cover supported AI usage inside Suuper. One credit represents $0.01 of model cost. Consumption varies by model and workload." },
@@ -848,7 +897,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", tone: "light", cols: 2, id: "included",
-      title: "How the pilot works",
+      eyebrow: "The pilot", title: "How the pilot works",
       items: [
         { title: "Start with a problem you already understand", body: "You know your client's website, offers and lead process. Use that knowledge to set up an assistant around one useful task, then help the team review and improve it." },
         { title: "Your first client setups, together", body: "The pilot includes help with the first three client setups, a free agency workspace during the pilot and wholesale pricing agreed during onboarding." },
@@ -895,7 +944,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", cols: 4,
-      title: "How we approach it",
+      eyebrow: "Our approach", title: "How we approach it",
       items: [
         { title: "Start with business information", body: "Useful answers need reliable sources." },
         { title: "Keep the process clear", body: "Distinguish an answer, a request and a confirmed action." },
@@ -921,7 +970,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", tone: "light", cols: 2,
-      title: "Controls in the workspace",
+      eyebrow: "Workspace controls", title: "Controls in the workspace",
       items: [
         { title: "Workspace access", body: "Use available member and role settings to manage who can work in your business workspace." },
         { title: "Change history", body: "Use the audit log to review recorded workspace activity. Ask us which actions are included for your intended use." },
@@ -964,7 +1013,7 @@ export const pages: Record<string, Section[]> = {
     },
     {
       type: "features", tone: "light", cols: 3,
-      title: "Choose your business type",
+      eyebrow: "Solutions", title: "Choose your business type",
       items: nav.solutions.map((n) => ({ title: n.label, body: n.desc, link: sec("Explore " + n.label.toLowerCase(), n.href) })),
     },
     cta("Show us what your customers ask"),
@@ -982,10 +1031,29 @@ export const pages: Record<string, Section[]> = {
   ],
 };
 
+const orbits: Record<string, string[]> = {
+  chat: ["FAQS", "DOCUMENTS", "WEBSITE", "CATALOGUE", "WHATSAPP", "TELEGRAM"],
+  inbox: ["WHATSAPP", "TELEGRAM", "WEBSITE CHAT", "TAKEOVER"],
+  knowledge: ["FAQS", "DOCUMENTS", "WEBSITE", "CATALOGUE", "TEXT"],
+  apps: ["LEADS", "APPOINTMENTS", "TICKETS", "EXPENSES"],
+  agents: ["KNOWLEDGE", "TOOLS", "RUNS", "SCHEDULES"],
+  workflows: ["TRIGGER", "CONDITION", "AI STEP", "ACTION"],
+  connectors: ["CHANNELS", "BUSINESS TOOLS", "MCP", "WEBHOOKS"],
+  agencies: ["SERVICE BUSINESSES", "SHOPS", "CLINICS", "RESTAURANTS", "PROPERTY", "GYMS"],
+  about: ["ANSWERS", "REQUESTS", "FOLLOW-UP", "PEOPLE"],
+  security: ["ROLES", "AUDIT LOG", "CONNECTIONS", "YOUR DATA"],
+  industries: ["SERVICES", "SHOPS", "CLINICS", "RESTAURANTS", "PROPERTY", "GYMS"],
+  resources: ["CHANNELS", "SALES", "TESTING", "TEAM AGENTS", "GETTING STARTED"],
+};
+for (const [key, labels] of Object.entries(orbits)) {
+  const hero = pages[key]?.[0];
+  if (hero?.type === "pagehero") hero.orbit = labels;
+}
+
 for (const ip of industryPages) {
   pages["ind-" + ip.key] = [
     { type: "pagehero", eyebrow: nav.solutions.find((n) => n.href.endsWith("/" + ip.key))!.label, title: ip.title, body: ip.body, ctas: [btn(ip.button, DEMO)], visual: { kind: "exchange", exchange: ip.exchange } },
-    { type: "features", tone: "light", cols: 3, title: "How Suuper fits", items: ip.sections },
+    { type: "features", tone: "light", cols: 3, eyebrow: "How Suuper fits", title: "Answers, details and a clear next step", items: ip.sections },
     { type: "steps", title: "From question to next step", items: [
       { title: "Customer asks", body: "On WhatsApp, website chat or Telegram." },
       { title: "Assistant answers", body: "From the information you approved." },

@@ -49,8 +49,8 @@ Every route the deck covers already existed; no route was renamed.
 2. **Agency application.** It used to be a mode of `/demo?for=agency`. The deck puts the form on `/agencies`.
    - It is now at `/agencies#apply`.
    - `/demo` keeps the "I run a business / I run an agency" choice the deck asks for.
-3. **Header label.** "Industries" is now "Solutions", and the "Resources" menu is now "Guides".
-   - The agency announcement bar, the floating "Agencies: free pilot workspace" pill and the hero agency badge are gone. The deck allows one agency nav link and one agency section.
+3. **Header labels.** "Industries" is now "Solutions" and "Resources" is now "Guides", in the deck's order.
+   - The agency announcement bar and the hero's "Agency pilot" badge are kept at the owner's request, although the deck asks for a single agency prompt.
 4. **Integration cards.** The deck's "View details" label is not shown, because there is no details page.
    - The cards show "Available actions", "Setup requirements" and "Status" inline instead.
 5. **Removed from the site:**
@@ -58,8 +58,6 @@ Every route the deck covers already existed; no route was renamed.
    - "Most popular" plan badge
    - model comparison and credit-per-reply estimates
    - before/after slider, scripted channel demo and comparison table
-   - large "AI EMPLOYEES" wordmark block
-   - Space Grotesk and the serif italic accents (one sans-serif family now)
 6. **Floating scripted demo chat.**
    - Kept on tablet and desktop, relabelled "Scripted demo · answers are pre-written examples".
    - Its answers were rewritten so they no longer imply holding stock or starting returns.
@@ -134,37 +132,29 @@ The deck's dashboard direction and "Product interface copy appendix" apply to `a
 - inbox, knowledge, usage and support copy
 - error messages
 
-## Design system changes
+## Design system
 
-- **Colours:**
-  - New tokens: forest `#10261F` (hero and closing panels), surface `#F5F7F4` (light reading surfaces), ink2 `#17231D` and mint-deep `#0A6F5F` (links on light).
-  - The existing mint `#00C2A8` stays.
-  - Measured contrast:
+At the owner's request (19 Nov), the site keeps its **original design language**; only the copy, SEO, claims and functionality follow the deck. So the deck's visual recommendations are **not** applied. Those were light reading surfaces, a single font family, removing the "suuper" wordmark from the hero, and a single agency prompt.
 
-    | Text | Background | Ratio |
-    |---|---|---|
-    | mint | forest | 7.0:1 |
-    | ink | mint button | 8.3:1 |
-    | ink2 | surface | 15:1 |
-    | mint-deep | surface | 5.6:1 |
-    | muted text | surface | 6.2:1 |
-    | muted text | dark | ≥5.8:1 |
-- **Type:** Inter only. Hero is 36–60 px, section titles 30–40 px, body 16.5–17.5 px.
-- **Layout:** content width 1180 px; section spacing 56 px on mobile and 96 px on desktop.
-- **Buttons:** one filled mint primary button with dark text; secondary actions are outlined. Minimum height is 44–48 px.
-- **Screenshots:**
-  - plain browser frame
-  - caption plus "Demo workspace with sample data."
-  - every sample conversation and record carries a "Sample data" label
-- **Accessibility:**
-  - skip link and `main` landmark
-  - one `h1` per page
-  - FAQs use `details`/`summary`
-  - tabs follow the ARIA pattern with arrow keys
-  - the mobile menu is a modal dialog that closes on Escape
-  - form labels are visible
-  - errors use `role=alert` and success messages use `role=status`
-  - motion reduced (no looping animations; the existing reduced-motion rule is kept)
+- **Homepage banner:** the original hero with headline, wordmark, phone mockup and channel strip, filled with the deck's copy. The phone shows a labelled sample conversation that hands over to the team; it does not claim a booking.
+- **Retained from the original:**
+  - the teal announcement bar ("Agency pilot")
+  - mega-menu header and original footer
+  - centred page heroes with the serif underline accent and floating labels
+  - numbered kicker pills and alternating dotted bands
+  - colour tiles
+  - the teal dotted closing band on every page
+- **Fonts:** Space Grotesk, Inter, Instrument Serif and JetBrains Mono.
+- **Kept from this work:**
+  - every sample conversation, record and screenshot labelled as sample data
+  - the skip link and `main` landmark
+  - FAQs on `details`/`summary`
+  - ARIA tabs with arrow keys
+  - Escape closes the mobile menu
+  - visible form labels
+  - `role=alert` and `role=status` messages
+  - minimum 44 px targets on new controls
+  - muted text kept at 55% opacity or above on dark (at least 5.8:1)
 - **Videos:** the three Remotion walkthroughs were re-rendered with captions that match the deck's voice (`remotion/src/videos.ts`).
 
 ## Checks run
