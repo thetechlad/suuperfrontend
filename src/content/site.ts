@@ -75,6 +75,17 @@ export const screens = {
   usage: shot("usage", "/usage", "Usage", "Usage page showing plan allowances for replies, credits and runs", "Allowances used this month"),
 };
 
+/** Tight crops of real screenshots around one action each (light theme, demo workspace). */
+const crop = (file: string, w: number, h: number, path: string, label: string, alt: string, caption: string) => ({ ...shot(file, path, label, alt, caption), w, h });
+/** Adds the phone crop (same file name with "-m"). */
+const m = <T extends { src: string }>(sc: T, w: number, h: number) => ({ ...sc, mobile: { src: sc.src.replace(".webp", "-m.webp"), w, h } });
+export const crops = {
+  customerQuestion: m(crop("crop-customer-question", 476, 526, "/bots/widgets", "Customer question", "Website chat preview: a visitor asks whether the business delivers on weekends and the assistant replies with the delivery hours", "Website chat preview"), 308, 364),
+  answerTest: { ...crop("crop-answer-test", 764, 512, "/knowledge/documents", "Business information", "Answer test: the question 'Can I cancel my appointment tomorrow?' matched against the clinic's policy and FAQ passages, with match scores", "Answer test against a sample clinic's FAQs"), mobileScroll: true },
+  inbox: m(crop("crop-inbox", 768, 560, "/bots/conversations", "Conversation inbox", "Conversation inbox with All, Needs attention and Taken over filters, search, bot and channel filters, and a note that WhatsApp and Telegram chats can be taken over", "Conversation inbox"), 360, 258),
+  requests: m(crop("crop-requests", 606, 494, "/apps", "Next step", "Appointments status board: four requests in the Requested column waiting for confirmation, and two confirmed appointments", "Appointment requests on a status board"), 290, 386),
+};
+
 /** Recorded product walkthroughs (Remotion, from the screenshots above), in public/videos. */
 const video = (file: string, title: string) => ({ src: `/videos/${file}.mp4`, poster: `/videos/${file}.jpg`, title, caption: "A recorded product walkthrough using sample business information." });
 export const videos = {
@@ -538,10 +549,10 @@ export const pages: Record<string, Section[]> = {
       title: "See what happens after hello",
       body: "A customer asks about your service. Your assistant answers from the information you provide. When the request needs your team, the conversation is there to review and follow up.",
       steps: [
-        { label: "Customer question", screen: screens.widget },
-        { label: "Business information", screen: screens.knowledgeTest },
-        { label: "Conversation inbox", screen: screens.inbox },
-        { label: "Next step", screen: screens.calendar },
+        { label: "Customer question", body: "A customer asks on your website, WhatsApp or Telegram.", screen: crops.customerQuestion },
+        { label: "Business information", body: "The assistant answers from the sources you added. Test which passages match before launch.", screen: crops.answerTest },
+        { label: "Conversation inbox", body: "Your team sees the conversation and can take over supported WhatsApp and Telegram chats.", screen: crops.inbox },
+        { label: "Next step", body: "A request waits in an app until your team confirms it.", screen: crops.requests },
       ],
       video: videos.overview,
       videoLabel: "Watch the walkthrough",

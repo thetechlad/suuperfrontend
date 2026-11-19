@@ -57,10 +57,7 @@ function Tabs({ labels, i, setI, refs, onKeyDown, base, label }: { labels: strin
 // ---------- "See what happens after hello" ----------
 
 export function Walk({ s, band, num, kicker }: { s: WalkSection; band: Band; num: string; kicker: string }) {
-  const tabs = useTabs(s.steps.length);
   const [showVideo, setShowVideo] = useState(false);
-  const base = useId();
-  const cur = s.steps[tabs.i];
   return (
     <Wrap band={band} id={s.id}>
       <SectionHeader num={num} kicker={kicker} title={s.title} sub={s.body} />
@@ -77,18 +74,36 @@ export function Walk({ s, band, num, kicker }: { s: WalkSection; band: Band; num
       </div>
       {showVideo ? (
         <figure className="mx-auto mt-9 max-w-[960px]">
-          <div className="overflow-hidden rounded-2xl border border-paper/12 bg-black shadow-[0_30px_80px_rgba(0,0,0,.45)]">
+          <div className="overflow-hidden rounded-2xl border border-paper/12 bg-black shadow-[0_12px_32px_rgba(0,0,0,.35)]">
             <video className="block aspect-video h-auto w-full" src={s.video.src} poster={s.video.poster} controls autoPlay playsInline muted aria-label={s.video.title} />
           </div>
           <figcaption className="mt-3 text-center font-mono text-[11px] tracking-[.1em] text-paper/55">{s.video.caption.toUpperCase()}</figcaption>
         </figure>
       ) : (
-        <>
-          <Tabs labels={s.steps.map((st, n) => `${n + 1}  ${st.label}`)} base={base} label="What happens after a customer asks" {...tabs} />
-          <div id={base + "p"} role="tabpanel" aria-labelledby={base + "t" + tabs.i} className="mx-auto mt-7 max-w-[960px]">
-            <BrowserFrame key={cur.screen.src} screen={cur.screen} />
-          </div>
-        </>
+        // One step per real screenshot crop: 2×2 on wide screens, a single column on phones.
+        <ol className="m-0 mt-12 grid list-none gap-x-6 gap-y-12 p-0 md:grid-cols-2">
+          {s.steps.map((st, n) => (
+            <li key={st.label} className="flex min-w-0 flex-col">
+              <div className="flex items-start gap-3.5">
+                <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-teal font-mono text-[11px] font-bold text-ink">
+                  {(n < 9 ? "0" : "") + (n + 1)}
+                </span>
+                <div>
+                  <h3 className="font-display text-[19px] leading-tight font-semibold">
+                    <span className="sr-only">Step {n + 1}: </span>
+                    {st.label}
+                  </h3>
+                  <p className="mt-1.5 text-[15px] leading-[1.5] text-paper/72">{st.body}</p>
+                </div>
+              </div>
+              <div className="mt-5 flex flex-1 items-start justify-center">
+                <div className="w-full" style={{ maxWidth: st.screen.w }}>
+                  <BrowserFrame screen={st.screen} />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
     </Wrap>
   );

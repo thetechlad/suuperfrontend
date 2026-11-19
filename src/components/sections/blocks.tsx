@@ -40,7 +40,7 @@ const pad2 = (i: number) => (i < 9 ? "0" : "") + (i + 1);
 export function BrowserFrame({ screen, priority = false, overlay, caption = true }: { screen: Screen; priority?: boolean; overlay?: React.ReactNode; caption?: boolean }) {
   return (
     <figure className="m-0">
-      <div className="overflow-hidden rounded-2xl border border-paper/12 bg-[#101514] shadow-[0_30px_80px_rgba(0,0,0,.45)]">
+      <div className="overflow-hidden rounded-2xl border border-paper/12 bg-[#101514] shadow-[0_12px_32px_rgba(0,0,0,.35)]">
         <div className="flex items-center gap-2 border-b border-paper/10 px-3.5 py-2.5">
           <span aria-hidden className="flex gap-1.5">
             <span className="size-2.5 rounded-full bg-paper/20" />
@@ -49,13 +49,33 @@ export function BrowserFrame({ screen, priority = false, overlay, caption = true
           </span>
           <span className="ml-2 min-w-0 truncate rounded-full bg-paper/6 px-3 py-1 font-mono text-[11px] text-paper/60">app.suuper.cc{screen.path}</span>
         </div>
-        <div className="relative">
-          <Image src={screen.src} alt={screen.alt} width={1054} height={634} priority={priority} sizes="(max-width: 900px) 100vw, 900px" className="block h-auto w-full" />
+        <div
+          className={cx("relative", screen.mobileScroll && "max-sm:overflow-x-auto")}
+          {...(screen.mobileScroll ? { tabIndex: 0, role: "region", "aria-label": screen.label + " (scrolls sideways)" } : {})}
+        >
+          {screen.mobile ? (
+            <picture>
+              <source media="(max-width: 639px)" srcSet={screen.mobile.src} width={screen.mobile.w} height={screen.mobile.h} />
+              <img src={screen.src} alt={screen.alt} width={screen.w} height={screen.h} loading={priority ? "eager" : "lazy"} decoding="async" className="block h-auto w-full bg-white" />
+            </picture>
+          ) : (
+            <Image
+              src={screen.src}
+              alt={screen.alt}
+              width={screen.w ?? 1054}
+              height={screen.h ?? 634}
+              priority={priority}
+              sizes="(max-width: 900px) 100vw, 900px"
+              className={cx("block h-auto w-full bg-white", screen.mobileScroll && "max-sm:w-(--natural-w) max-sm:max-w-none")}
+              style={screen.mobileScroll ? ({ "--natural-w": `${screen.w}px` } as React.CSSProperties) : undefined}
+            />
+          )}
           {overlay}
         </div>
       </div>
       {caption && (
         <figcaption className="mt-3 text-center font-mono text-[11px] leading-relaxed tracking-[.1em] text-paper/55">
+          {screen.mobileScroll && <span className="sm:hidden">SWIPE TO SEE MORE · </span>}
           {screen.caption.toUpperCase()} · {shared.screenshotCaption.replace(/\.$/, "").toUpperCase()}
         </figcaption>
       )}
@@ -185,15 +205,17 @@ function Phone({ phone }: { phone: OHeroSection["phone"] }) {
   return (
     <figure className="m-0 mx-auto flex-none">
       <div className="animate-float" role="img" aria-label={`Sample ${phone.channel.toLowerCase()} conversation: ${phone.lines.map((l) => (l.me ? "Customer: " : "Assistant: ") + l.text).join(" ")}`}>
-        <div className="box-border h-[532px] w-[262px] rotate-3 rounded-[46px] bg-[linear-gradient(160deg,#3a423e,#121614_40%,#2a302d)] p-2.5 shadow-[0_40px_90px_rgba(0,0,0,.6),inset_0_0_0_1px_rgb(247_246_242/.12)]">
-          <div className="relative flex size-full flex-col overflow-hidden rounded-[37px] bg-[#0b0f0d]">
+        <div className="box-border h-[460px] w-[228px] rotate-2 rounded-[42px] sm:h-[532px] sm:w-[262px] sm:rotate-3 sm:rounded-[46px] bg-[linear-gradient(160deg,#3a423e,#121614_40%,#2a302d)] p-2.5 shadow-[0_40px_90px_rgba(0,0,0,.6),inset_0_0_0_1px_rgb(247_246_242/.12)]">
+          <div className="relative flex size-full flex-col overflow-hidden rounded-[33px] bg-[#0b0f0d] sm:rounded-[37px]">
             <span className="absolute top-[9px] left-1/2 h-6 w-[84px] -translate-x-1/2 rounded-full bg-black" />
             <div className="flex justify-between px-[22px] pt-3 text-[11px] font-semibold">
               <span>9:41</span>
               <span className="tracking-[2px]">▮▮▮</span>
             </div>
             <div className="flex items-center gap-2.5 border-b border-paper/8 px-3.5 pt-[18px] pb-3">
-              <Image src="/images/boutique-assistant.jpg" alt="" width={32} height={32} className="size-8 rounded-full object-cover" />
+              <span aria-hidden className="grid size-8 place-items-center rounded-full bg-teal/20 text-[11px] font-bold text-teal">
+                {phone.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] font-semibold">{phone.name}</span>
                 <span className="block text-[10.5px] text-teal">{phone.status}</span>

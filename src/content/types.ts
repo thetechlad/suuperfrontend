@@ -8,7 +8,20 @@ export type Tone = "dark" | "light";
 type Base = { id?: string };
 
 /** A real product screenshot (files in public/screens). */
-export type Screen = { src: string; alt: string; label: string; caption: string; path: string };
+export type Screen = {
+  src: string;
+  alt: string;
+  label: string;
+  caption: string;
+  path: string;
+  /** Intrinsic size; full-page screenshots are 1054×634. */
+  w?: number;
+  h?: number;
+  /** A narrower crop of the same screen for phones, shown near actual size instead of shrinking. */
+  mobile?: { src: string; w: number; h: number };
+  /** On phones, show the image at actual size in a sideways-scrolling frame (when no narrower crop reads well). */
+  mobileScroll?: boolean;
+};
 
 /** A sample customer exchange, optionally with the request record it leads to. Always labelled as sample data. */
 export type Exchange = {
@@ -82,7 +95,7 @@ export type WalkSection = Base & {
   type: "walk";
   title: string;
   body: string;
-  steps: { label: string; screen: Screen }[];
+  steps: { label: string; body: string; screen: Screen }[];
   video: Video;
   videoLabel: string;
 };
