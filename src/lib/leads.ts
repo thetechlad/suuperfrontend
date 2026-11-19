@@ -6,16 +6,46 @@ import { adsAllowed, consentValue } from "@/components/site/consent";
 import { trackConversion } from "@/components/site/Tracking";
 
 const UTM_KEY = "suuper-utm";
+const ENTRY_KEY = "suuper-entry";
+const CTA_KEY = "suuper-cta";
 const UTM_PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid", "ref"];
 
 /** Remembers the first campaign parameters a visitor arrived with, for this browser session. */
 export function captureUtm() {
   try {
+    if (!sessionStorage.getItem(ENTRY_KEY)) sessionStorage.setItem(ENTRY_KEY, location.pathname + location.search);
     if (sessionStorage.getItem(UTM_KEY)) return;
     const q = new URLSearchParams(location.search);
     const utm = Object.fromEntries(UTM_PARAMS.filter((k) => q.get(k)).map((k) => [k, q.get(k) as string]));
     if (Object.keys(utm).length) sessionStorage.setItem(UTM_KEY, JSON.stringify(utm));
   } catch {}
+}
+
+/**
+ * Remembers which page and button led a visitor to the demo form or the agency application,
+ * so the lead carries its buyer context even after navigation.
+ */
+export function captureCtaContext() {
+  const onClick = (e: MouseEvent) => {
+    const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!a) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname !== "/demo" && url.hash !== "#apply") return;
+    try {
+      sessionStorage.setItem(CTA_KEY, JSON.stringify({ fromPage: location.pathname, cta: (a.textContent ?? "").trim().slice(0, 80) }));
+    } catch {}
+  };
+  document.addEventListener("click", onClick, { capture: true });
+  return () => document.removeEventListener("click", onClick, { capture: true });
+}
+
+function savedContext(): Record<string, string> {
+  try {
+    return { entryPage: sessionStorage.getItem(ENTRY_KEY) ?? "", ...JSON.parse(sessionStorage.getItem(CTA_KEY) ?? "{}") };
+  } catch {
+    return {};
+  }
 }
 
 function savedUtm(): Record<string, string> {
@@ -40,7 +70,7 @@ export async function submitLead(source: LeadSource, form: HTMLFormElement, extr
   const res = await fetch("/api/lead", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ source, page: location.pathname, fields: { ...fields, ...extra }, utm: savedUtm(), hp, consent: adsAllowed(consentValue()) }),
+    body: JSON.stringify({ source, page: location.pathname, fields: { ...savedContext(), ...fields, ...extra }, utm: savedUtm(), hp, consent: adsAllowed(consentValue()) }),
   }).catch(() => null);
   if (!res) throw new Error("Network error. Check your connection and try again.");
   if (!res.ok) {

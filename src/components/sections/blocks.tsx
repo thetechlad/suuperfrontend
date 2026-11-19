@@ -572,6 +572,33 @@ export function Article({ s }: { s: ArticleSection }) {
                       {p}
                     </p>
                   ))}
+                  {b.list && (
+                    <ul className="mt-3 flex flex-col gap-2.5">
+                      {b.list.map((li) => (
+                        <li key={li} className="flex gap-3 text-[16.5px] leading-[1.6] text-paper/80">
+                          <span aria-hidden className="mt-[.55em] size-1.5 flex-none rounded-full bg-teal" />
+                          {li}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {b.figure && (
+                    <div className="mt-5" style={{ maxWidth: b.figure.w }}>
+                      <BrowserFrame screen={b.figure} />
+                    </div>
+                  )}
+                  {b.links && (
+                    <ul className="mt-4 flex flex-col gap-2">
+                      {b.links.map((l) => (
+                        <li key={l.href}>
+                          <a href={l.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline underline-offset-4">
+                            {l.label} <span aria-hidden>↗</span>
+                            <span className="sr-only"> (opens in a new tab)</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {b.table && (
                     <div className="mt-4 overflow-x-auto rounded-2xl border border-paper/10">
                       <table className="w-full min-w-[30rem] border-collapse text-left text-[15px]">

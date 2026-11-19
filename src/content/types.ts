@@ -183,6 +183,9 @@ export type GuidesSection = Base & { type: "guides"; title: string; items: Guide
 export type ArticleBlock = {
   h: string;
   p?: string[];
+  list?: string[];
+  links?: { label: string; href: string }[];
+  figure?: Screen;
   table?: { head: string[]; rows: string[][] };
   example?: Exchange;
 };
@@ -202,6 +205,9 @@ export type ArticleSection = Base & {
 export type LegalSection = Base & { type: "legal"; title: string; updated: string; sections: { h: string; p: string }[] };
 
 export type PricingSection = Base & { type: "pricing"; title: string; body: string };
+
+/** Editable value worksheet: every assumption is an input and every step of the maths is shown. */
+export type WorksheetSection = Base & { type: "worksheet"; eyebrow?: string; title: string; sub: string; note: string };
 
 /** Demo request page (/demo). */
 export type BookSection = Base & { type: "book"; title: string; body: string; cover: string[]; prep: string; qualifier: string };
@@ -233,6 +239,7 @@ export type Section =
   | LegalSection
   | PricingSection
   | BookSection
+  | WorksheetSection
   | ContactSection
   | ApplySection;
 

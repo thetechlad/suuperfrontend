@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { captureUtm } from "@/lib/leads";
+import { captureCtaContext, captureUtm } from "@/lib/leads";
 import { adsAllowed, analyticsAllowed, consentValue, subscribeConsent } from "./consent";
 
 // GA4 loads only with analytics consent and the Meta Pixel only with advertising consent, and only when an ID is configured.
@@ -49,6 +49,7 @@ function loadTrackers(analytics: boolean, ads: boolean) {
 export function Tracking() {
   const consent = useSyncExternalStore(subscribeConsent, consentValue, () => "" as const);
   useEffect(() => captureUtm(), []);
+  useEffect(() => captureCtaContext(), []);
   useEffect(() => {
     loadTrackers(analyticsAllowed(consent), adsAllowed(consent));
   }, [consent]);

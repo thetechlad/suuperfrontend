@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { allowanceRows, billingCycles, plans } from "@/content/site";
-import type { AppTabsSection, ApplySection, CatalogSection, ShowcaseSection, WalkSection } from "@/content/types";
+import type { AppTabsSection, ApplySection, CatalogSection, ShowcaseSection, WalkSection, WorksheetSection } from "@/content/types";
 import { AccentTitle, cx, inputClass, SectionHeader } from "@/components/ui";
 import { honeypotProps, submitLead } from "@/lib/leads";
 import { type Band, BrowserFrame, StatusBadge, Wrap } from "./blocks";
@@ -514,6 +514,121 @@ export function Apply({ s, band, num }: { s: ApplySection; band: Band; num: stri
             </button>
           </form>
         )}
+      </div>
+    </Wrap>
+  );
+}
+
+// ---------- Value worksheet (replaces the old ROI calculator) ----------
+
+const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
+const money = (n: number) => (n < 0 ? "−$" : "$") + fmt(Math.abs(n));
+
+function NumField({ label, hint, value, onChange, suffix, step = 1, max }: { label: string; hint: string; value: number; onChange: (v: number) => void; suffix?: string; step?: number; max?: number }) {
+  return (
+    <label className="grid gap-1.5">
+      <span className="text-[15px] font-semibold">{label}</span>
+      <span className="flex items-center gap-2">
+        <input
+          type="number"
+          inputMode="decimal"
+          min={0}
+          max={max}
+          step={step}
+          value={Number.isFinite(value) ? value : ""}
+          onChange={(e) => onChange(Math.max(0, Math.min(max ?? Infinity, Number(e.target.value) || 0)))}
+          className={cx(inputClass.dark, "max-w-[9rem] font-mono")}
+        />
+        {suffix && <span className="text-[14px] text-paper/70">{suffix}</span>}
+      </span>
+      <span className="text-[13px] leading-snug text-paper/65">{hint}</span>
+    </label>
+  );
+}
+
+export function Worksheet({ s, band, num, kicker }: { s: WorksheetSection; band: Band; num: string; kicker: string }) {
+  const [enquiries, setEnquiries] = useState(300);
+  const [missed, setMissed] = useState(20);
+  const [recovered, setRecovered] = useState(50);
+  const [qualified, setQualified] = useState(40);
+  const [close, setClose] = useState(25);
+  const [profit, setProfit] = useState(60);
+  const [replies, setReplies] = useState(4);
+  const [planName, setPlanName] = useState(plans[0].name);
+  const plan = plans.find((p) => p.name === planName)!;
+
+  const missedN = enquiries * (missed / 100);
+  const recoveredN = missedN * (recovered / 100);
+  const qualifiedN = recoveredN * (qualified / 100);
+  const sales = qualifiedN * (close / 100);
+  const gross = sales * profit;
+  const net = gross - plan.n;
+  const replyNeed = enquiries * replies;
+  const fits = plans.find((p) => p.replies >= replyNeed);
+
+  const rows: [string, string, string][] = [
+    ["Enquiries missed or answered late", `${fmt(enquiries)} × ${missed}%`, fmt(missedN)],
+    ["Of those, answered in time with an assistant", `${fmt(missedN)} × ${recovered}%`, fmt(recoveredN)],
+    ["Qualified", `${fmt(recoveredN)} × ${qualified}%`, fmt(qualifiedN)],
+    ["Sales", `${fmt(qualifiedN)} × ${close}%`, sales.toFixed(1)],
+    ["Gross profit", `${sales.toFixed(1)} × $${fmt(profit)}`, money(gross)],
+    [`Minus the ${plan.name} plan`, `$${fmt(plan.n)} per month`, "−" + money(plan.n).replace("−", "")],
+  ];
+
+  return (
+    <Wrap band={band} id={s.id}>
+      <SectionHeader num={num} kicker={kicker} title={s.title} sub={s.sub} />
+      <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <form className="card grid gap-5 p-6 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()} aria-label="Your assumptions">
+          <NumField label="Unique enquiries per month" hint="Count people, not messages." value={enquiries} onChange={setEnquiries} />
+          <NumField label="Missed or answered late" hint="Share you don't answer while the customer is still deciding." value={missed} onChange={setMissed} suffix="%" max={100} />
+          <NumField label="Recovered by answering in time" hint="Share of those you'd keep with a prompt answer." value={recovered} onChange={setRecovered} suffix="%" max={100} />
+          <NumField label="Qualified" hint="Share that are real buyers for you." value={qualified} onChange={setQualified} suffix="%" max={100} />
+          <NumField label="Close rate" hint="Share of qualified enquiries that buy." value={close} onChange={setClose} suffix="%" max={100} />
+          <NumField label="Gross profit per sale" hint="After cost of goods or delivery, not revenue." value={profit} onChange={setProfit} suffix="USD" />
+          <NumField label="Assistant replies per enquiry" hint="Used only to check the plan's reply allowance." value={replies} onChange={setReplies} step={0.5} />
+          <label className="grid gap-1.5">
+            <span className="text-[15px] font-semibold">Plan</span>
+            <select value={planName} onChange={(e) => setPlanName(e.target.value)} className={cx(inputClass.dark, "max-w-[12rem]")}>
+              {plans.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name} · ${p.n}/month
+                </option>
+              ))}
+            </select>
+          </label>
+        </form>
+        <div className="card p-6" aria-live="polite">
+          <table className="w-full border-collapse text-left text-[15px]">
+            <caption className="mb-3 text-left font-mono text-[11px] tracking-[.14em] text-paper/60">THE CALCULATION, PER MONTH</caption>
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">Working</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([label, working, result]) => (
+                <tr key={label} className="border-b border-paper/8">
+                  <th scope="row" className="py-3 pr-3 font-normal text-paper/85">{label}</th>
+                  <td className="py-3 pr-3 font-mono text-[13px] text-paper/65">{working}</td>
+                  <td className="py-3 text-right font-mono font-bold">{result}</td>
+                </tr>
+              ))}
+              <tr>
+                <th scope="row" className="pt-4 font-display text-[18px] font-semibold">Estimated net per month</th>
+                <td />
+                <td className={cx("pt-4 text-right font-mono text-[22px] font-bold", net >= 0 ? "text-teal" : "text-peach")}>{money(net)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className={cx("mt-5 rounded-xl px-4 py-3 text-[14.5px]", replyNeed > plan.replies ? "bg-peach text-ink" : "bg-paper/6 text-paper/85")}>
+            About {fmt(replyNeed)} assistant replies a month ({fmt(enquiries)} × {replies}). {plan.name} includes {fmt(plan.replies)}.{" "}
+            {replyNeed > plan.replies ? (fits ? `${fits.name} covers this volume.` : "This is above the largest plan; talk to us.") : "That fits."}
+          </p>
+          <p className="mt-4 text-[13.5px] leading-relaxed text-paper/65">{s.note}</p>
+        </div>
       </div>
     </Wrap>
   );

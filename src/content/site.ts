@@ -45,7 +45,6 @@ export const shared = {
 
 const shot = (file: string, path: string, label: string, alt: string, caption: string) => ({ src: `/screens/${file}.webp`, path, label, alt, caption });
 export const screens = {
-  inbox: shot("inbox-conversation", "/bots/conversations", "Conversation inbox", "Conversation inbox with filters, a customer question and the assistant's answer", "A customer question and the assistant's answer in the inbox"),
   inboxFilters: shot("inbox-filters", "/bots/conversations", "Conversation inbox", "Conversation inbox with All, Needs attention and Taken over filters", "Filter by assistant, channel or conversation state"),
   widget: shot("widget-preview", "/bots/widgets", "Customer question", "Website chat widget preview answering a delivery question", "A customer question in the website chat preview"),
   widgetBranded: shot("widget-branded", "/bots/widgets", "Website chat", "Website chat widget with custom colours and logo", "Website chat with your own colours and logo"),
@@ -80,9 +79,18 @@ export const screens = {
 const crop = (file: string, w: number, h: number, path: string, label: string, alt: string, caption: string) => ({ ...shot(file, path, label, alt, caption), w, h });
 /** Adds the phone crop (same file name with "-m"). */
 const m = <T extends { src: string }>(sc: T, w: number, h: number) => ({ ...sc, mobile: { src: sc.src.replace(".webp", "-m.webp"), w, h } });
+/** Crops used in the guides, one per step. */
+const g = (file: string, w: number, h: number, path: string, label: string, alt: string, caption: string) => crop(file, w, h, path, label, alt, caption);
+export const guideShots = {
+  waCard: g("guide-wa-card", 368, 212, "/integrations", "WhatsApp Business", "WhatsApp Business card on the Integrations page: reply to customers through the Cloud API; agents and bots can send messages; not connected; Connect button", "The WhatsApp Business card under Integrations"),
+  botInstructions: g("guide-bot-instructions", 640, 305, "/bots", "Instructions", "New assistant form with a name and instructions describing tone, scope and what to avoid", "Name and instructions for a sample clinic assistant"),
+  kbFaq: g("guide-kb-faq", 515, 560, "/knowledge", "Add a source", "Add a source dialog with FAQ entries for opening hours and a treatment price", "Adding FAQ entries as a source"),
+  agentTools: g("guide-agent-tools", 645, 470, "/agents", "Tools", "New agent tools: search knowledge bases, current date and time, web search, read web pages, HTTP request and send email, with knowledge bases selected", "Choosing the tools an agent may use"),
+  kbProcessing: g("guide-kb-processing", 750, 225, "/knowledge", "Processing", "Knowledge base with a new FAQ source marked Processing", "A new source shows Processing until it is available"),
+};
+
 export const crops = {
   answerTest: { ...crop("crop-answer-test", 764, 512, "/knowledge/documents", "Business information", "Answer test: the question 'Can I cancel my appointment tomorrow?' matched against the clinic's policy and FAQ passages, with match scores", "Answer test against a sample clinic's FAQs"), mobileScroll: true },
-  inbox: m(crop("crop-inbox", 768, 560, "/bots/conversations", "Conversation inbox", "Conversation inbox with All, Needs attention and Taken over filters, search, bot and channel filters, and a note that WhatsApp and Telegram chats can be taken over", "Conversation inbox"), 360, 258),
   requests: m(crop("crop-requests", 606, 494, "/apps", "Next step", "Appointments status board: four requests in the Requested column waiting for confirmation, and two confirmed appointments", "Appointment requests on a status board"), 290, 386),
 };
 
@@ -414,15 +422,27 @@ export const guides: Guide[] = [
       "Start with the business account and number you intend to use. Suuper connects through Meta's WhatsApp Cloud API. Account eligibility and provider-side setup can vary, so confirm the current requirements before moving a live business number or changing an existing setup.",
     ],
     blocks: [
+      { h: "Before you start", list: [
+        "A WhatsApp Business account and phone number you can use with Meta's Cloud API.",
+        "The account details Meta gives you for the Cloud API. You enter them in Suuper; never send them by email or in screenshots.",
+        "A Suuper assistant with a few approved FAQs (see the customer questions guide).",
+        "Someone who will own the connection and watch the inbox during testing.",
+      ], links: [{ label: "Meta: get started with the WhatsApp Cloud API", href: "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started" }] },
       { h: "Prepare the assistant first", p: ["Add a small set of approved FAQs and business details. Test a question with a known answer, a question missing from the information and a request that needs a person. Decide what the assistant should say in each case."] },
-      { h: "Open the WhatsApp connection", p: ["In Suuper, open Bots, then Channels, and choose Connect WhatsApp Business. This takes you to Integrations. Find WhatsApp Business and open its connection form.", "The form asks for account details from your WhatsApp Cloud API setup. These are provider account details, not the phone number itself or your ordinary email password. Use the provider's documentation and our assisted setup to identify the correct values. Do not send credentials through email or support screenshots."] },
+      { h: "Open the WhatsApp connection", figure: guideShots.waCard, p: ["In Suuper, open Bots, then Channels, and choose Connect WhatsApp Business. This takes you to Integrations. Find WhatsApp Business and open its connection form.", "The form asks for account details from your WhatsApp Cloud API setup. These are provider account details, not the phone number itself or your ordinary email password. Use the provider's documentation and our assisted setup to identify the correct values. Do not send credentials through email or support screenshots."] },
       { h: "Assign the customer assistant", p: ["After completing the connection, return to Channels and select the assistant that should handle the messages. Confirm that it has the intended knowledge and behaviour."] },
       { h: "Verify the whole journey", p: ["Send a controlled test from a permitted test setup. Check that the message arrives, the correct assistant responds and the conversation appears in the inbox. Test human takeover separately. A saved connection does not prove delivery or handoff."] },
       { h: "Check the failure path", p: ["Ask what the team will see if credentials expire, a provider rejects a request or AI usage becomes unavailable. The customer needs an understandable next step; staff need enough information to investigate."] },
-      { h: "Before launch", p: ["Confirm the supported account setup, message flow, handoff, usage boundaries and who maintains the connection. Review separate messaging charges with your provider. Keep a record of what you tested and when."] },
+      { h: "Troubleshooting", list: [
+        "No reply arrives: check that the channel has an assistant assigned under Bots, then Channels, and that the assistant has knowledge attached.",
+        "The message never reaches the inbox: re-check the account details in the connection form and confirm the number is registered for the Cloud API with Meta.",
+        "The assistant answers but the answer is wrong: test the same question in the answer test and improve the source, not the instructions.",
+        "You expected a person to reply: open the conversation in the inbox and take it over. Check that takeover stops the assistant before relying on it.",
+        "Still stuck: book a demo or contact support with the page and what you tried. Do not include credentials.",
+      ] },
+      { h: "Before launch", p: ["Confirm the supported account setup, message flow, handoff, usage boundaries and who maintains the connection. Review separate messaging charges with your provider. Keep a record of what you tested and when."], links: [{ label: "Meta: WhatsApp Business Platform pricing", href: "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing" }] },
     ],
-    figure: { ...screens.integrations, caption: "The WhatsApp Business card on the Integrations page" },
-    cta: { text: "Need help planning the connection?", label: "Book a setup demo", href: DEMO },
+    cta: { text: "Need help planning the connection?", label: "Book a demo", href: DEMO + "?topic=whatsapp" },
   },
   {
     slug: "sales-assistant",
@@ -433,16 +453,27 @@ export const guides: Guide[] = [
     summary: "Start with real customer questions and a clear next step.",
     lead: ["A useful sales assistant helps a customer understand an offer and decide what to do next. Start with that job before choosing a model or adding integrations."],
     blocks: [
+      { h: "Before you start", list: [
+        "A month of real enquiries from WhatsApp, email or your website, with personal details removed.",
+        "Current prices, coverage areas and policies, in one agreed version.",
+        "A person who will review and follow up the requests the assistant collects.",
+      ] },
       { h: "Choose one enquiry type", p: ["Look at recent conversations and identify a repeated question. A shop might receive product-comparison questions. A service business might need to collect the details for a quote. Pick one process you understand well enough to test."] },
-      { h: "Prepare the approved information", p: ["Write down the relevant products or services, current prices, coverage, policies and exceptions. Remove conflicting information. If a final quote depends on an inspection, explain that process rather than asking the assistant to invent a price."] },
+      { h: "Prepare the approved information", figure: guideShots.kbFaq, p: ["Write down the relevant products or services, current prices, coverage, policies and exceptions. Remove conflicting information. If a final quote depends on an inspection, explain that process rather than asking the assistant to invent a price."] },
       { h: "Define the next step", p: ["Decide whether the customer needs an answer, a request form, a call or a confirmed transaction. These are different outcomes. Collecting order interest does not mean an order exists, and recording a preferred time does not reserve a slot."] },
       { h: "Ask for details at the right moment", p: ["Answer the customer's initial question before asking for a long list of personal details. When they want to continue, collect only what your team needs: perhaps service type, general area and a preferred contact method."],
         example: sample("WhatsApp", "How much is a boiler service, and can someone come next week?", "Our standard boiler service is listed at the published price. To request a visit, which area are you in and which days suit you? The team will confirm a time.", {
           title: "Quote request", status: "New · needs review",
           fields: [["Service type", "Boiler service"], ["General area", "Collected in chat"], ["Preferred days", "Collected in chat"], ["Contact method", "WhatsApp"]],
         }) },
+      { h: "Write the instructions", figure: guideShots.botInstructions, p: ["Describe the assistant's job, tone and limits in plain sentences: what it helps with, what it should not do, and when to suggest the next step. Keep prices and policies in the business information, not in the instructions."] },
       { h: "Give someone responsibility", p: ["A useful request still needs follow-up. Decide where it will be stored, who reviews it and what the customer is told while waiting. Do not offer a callback if nobody owns that task."] },
       { h: "Test the complete process", p: ["Try a straightforward question, an unknown question, an incomplete request and a failed action. Check the saved record as well as the conversation. Repeat a submission to see whether it creates an unintended duplicate."] },
+      { h: "Troubleshooting", list: [
+        "It invents a price: the price is missing or unclear in your sources. Add it, wait for Processing to finish, and test again.",
+        "It asks for details too early: move that instruction later, after the customer shows intent.",
+        "Requests arrive without the fields you need: check the action or workflow that saves them and test with an incomplete request.",
+      ] },
       { h: "Measure more than replies", p: ["Review whether the request was useful and whether the team acted on it. Track successful follow-up separately from the number of generated answers. Improve the step that stops customers from moving forward."] },
     ],
     cta: { text: "Bring one sales enquiry to a Suuper demo.", label: "Book a demo", href: DEMO },
@@ -468,9 +499,15 @@ export const guides: Guide[] = [
         ["Can I request an appointment or quote?", "Required fields and a tested destination"],
         ["Can I speak to a person?", "A supported handoff or genuine contact route"],
       ] } },
+      { h: "Add the answers as a source", figure: guideShots.kbFaq, p: ["Turn your agreed answers into FAQ entries. One question per entry, in the words customers use, with the current answer."] },
       { h: "Test one question you cannot answer", p: ["Choose something missing from your source material. A confident invented answer is not a pass. Decide how the assistant should acknowledge the gap and what the customer can do next."] },
-      { h: "Change a piece of information", p: ["Update a test price or opening time, process the source and ask again. This checks whether your update procedure actually reaches the assistant."] },
+      { h: "Change a piece of information", figure: guideShots.kbProcessing, p: ["Update a test price or opening time, process the source and ask again. This checks whether your update procedure actually reaches the assistant."] },
       { h: "Check the downstream result", p: ["If a question creates a request, inspect the record. If it asks for a person, inspect the handoff. A helpful-sounding response does not establish that an action occurred."] },
+      { h: "Troubleshooting", list: [
+        "The right passage doesn't match: use the customer's wording in the FAQ question, and keep one subject per entry.",
+        "Two sources disagree: remove the outdated one; the assistant cannot tell which is current.",
+        "An update has no effect: check that the source finished Processing and is attached to the assistant you're testing.",
+      ] },
       { h: "Keep the list after launch", p: ["Add repeated failures and new questions to the same set. Re-run relevant checks after changing sources, instructions, models or actions. The list becomes a practical record of what the assistant should do."] },
     ],
     cta: { text: "Test your business questions in a Suuper demo.", label: "Book a demo", href: DEMO },
@@ -492,9 +529,14 @@ export const guides: Guide[] = [
       ] } },
       { h: "Start with the task", p: ["\"Help with sales\" is too broad to test. \"Read an enquiry and prepare a short summary for the team\" is clearer. Define the input, expected output and what should happen if information is missing."] },
       { h: "Give it the right information", p: ["An agent needs relevant sources for the job. More documents do not automatically mean better results. Current, consistent business information is easier to evaluate than conflicting material."] },
-      { h: "Give it only the tools it needs", p: ["Looking up an order and changing an order have different consequences. Choose the supported actions deliberately and decide where a person should review the result. Tool access is part of the business process, not merely a technical setting."] },
+      { h: "Give it only the tools it needs", figure: guideShots.agentTools, p: ["Looking up an order and changing an order have different consequences. Choose the supported actions deliberately and decide where a person should review the result. Tool access is part of the business process, not merely a technical setting."] },
       { h: "Inspect what happened", p: ["Review the request, result and tool calls. A run that produces fluent text may still fail to complete the intended task. Check the destination system when a task changes something."] },
       { h: "Separate customer and internal roles", p: ["In Suuper, a customer assistant handles conversations through connected channels. A team agent supports work inside the business. The distinction helps you choose the audience, knowledge and actions for each."] },
+      { h: "Troubleshooting", list: [
+        "A run failed: open it under Agents, then Runs, and read the failing step's input and output.",
+        "It answered without searching: check that a knowledge base is attached and the search tool is selected.",
+        "It used a tool you didn't expect: remove that tool from the agent; it can only use what you select.",
+      ] },
       { h: "Choose a small first test", p: ["Start with a repeatable task whose output someone can review. Compare the result with the expected process and record failures. Expand the scope only when the task works reliably enough for its intended use."] },
     ],
     figure: { ...screens.agentToolCall, caption: "A run with its request, answer and a knowledge-search tool call" },
@@ -518,8 +560,13 @@ export const guides: Guide[] = [
       ] } },
       { h: "Choose a manageable improvement", p: ["Answering a short set of service questions or preparing a request for review is easier to evaluate than automating the entire sales process. Choose an outcome whose quality you can inspect."] },
       { h: "Keep a clear source of information", p: ["Decide where prices, policies and service descriptions are maintained. If the same detail appears in several places, agree which one is authoritative and who updates it."] },
-      { h: "Connect only what the workflow needs", p: ["You may need a customer channel, business information and a destination for the request. Add further integrations when they solve a specific problem. Verify the exact action each connection supports."] },
+      { h: "Connect only what the workflow needs", links: [{ label: "Telegram: create a bot with BotFather", href: "https://core.telegram.org/bots/features#botfather" }, { label: "Meta: get started with the WhatsApp Cloud API", href: "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started" }], p: ["You may need a customer channel, business information and a destination for the request. Add further integrations when they solve a specific problem. Verify the exact action each connection supports."] },
       { h: "Test with the people doing the work", p: ["Ask the team to try typical questions and exceptions. Watch where they hesitate, what they need to correct and whether the next step is obvious. Measure hands-on setup and support time as well as customer response time."] },
+      { h: "Troubleshooting", list: [
+        "Requests pile up unanswered: the request has no owner. Name one person and check the app daily during the first week.",
+        "Customers repeat questions the assistant should know: add those answers as FAQs and re-test.",
+        "The team works around the new process: ask what is missing from the request fields and add only that.",
+      ] },
       { h: "Review the first week", p: ["Look at unanswered questions, incomplete requests and follow-ups that never happened. Fix the largest problem before adding another workflow. Useful automation is something the team can maintain and customers can understand."] },
     ],
     cta: { text: "Bring your current process to a Suuper demo.", label: "Book a demo", href: DEMO },
@@ -530,7 +577,7 @@ export const guides: Guide[] = [
 function readingTime(g: Guide) {
   const text = [
     ...g.lead,
-    ...g.blocks.flatMap((b) => [b.h, ...(b.p ?? []), ...(b.table ? [...b.table.head, ...b.table.rows.flat()] : []), ...(b.example ? b.example.lines.map((l) => l.text) : [])]),
+    ...g.blocks.flatMap((b) => [b.h, ...(b.p ?? []), ...(b.list ?? []), ...(b.table ? [...b.table.head, ...b.table.rows.flat()] : []), ...(b.example ? b.example.lines.map((l) => l.text) : [])]),
   ].join(" ");
   return Math.max(1, Math.round(text.split(/\s+/).length / 220)) + " min read";
 }
@@ -599,7 +646,7 @@ export const pages: Record<string, Section[]> = {
         { title: "Test the experience", body: "Check answers, missing information and handoff." },
         { title: "Connect a channel", body: "Launch where your customers already contact you." },
       ],
-      cta: btn("Plan my setup", DEMO),
+      cta: BOOK_DEMO,
     },
     {
       type: "features", cols: 3,
@@ -630,7 +677,7 @@ export const pages: Record<string, Section[]> = {
       ["Can my team reply?", "Your team can review conversations in the inbox and take over supported WhatsApp and Telegram chats."],
       ["Does it confirm bookings?", "Booking behaviour depends on the configured workflow. Collecting a request is different from reserving a confirmed slot. We will show you exactly what your setup supports."],
     ]),
-    cta("Show us what your customers ask", [btn("Book a 30-minute demo", DEMO)], "Bring one repeated question and one process you want to improve. We'll show the relevant product and explain the setup."),
+    cta("Show us what your customers ask", [BOOK_DEMO], "Bring one repeated question and one process you want to improve. We'll show the relevant product and explain the setup."),
   ],
 
   chat: [
@@ -685,23 +732,17 @@ export const pages: Record<string, Section[]> = {
       type: "pagehero", eyebrow: "Conversation inbox",
       title: "See the conversation. Know what needs attention.",
       body: "Review website, WhatsApp and Telegram conversations in one inbox. Find unanswered questions and step into supported messaging conversations when customers need a person.",
-      ctas: [btn("See the inbox in a demo", DEMO), sec("Explore the assistant", "/chat")],
+      ctas: [BOOK_DEMO, sec("Explore the assistant", "/chat")],
     },
     {
       type: "annotated", tone: "light",
       title: "The inbox, up close",
-      screen: screens.inbox,
+      screen: screens.inboxFilters,
       callouts: [
-        { x: 30, y: 28.5, title: "Filter", body: "Move between all conversations, those needing attention and those already taken over." },
-        { x: 34, y: 45.5, title: "Search and narrow down", body: "Search messages, numbers and sites, and filter by assistant or channel." },
-        { x: 90, y: 52, title: "Conversation history", body: "See what the customer asked and what the assistant answered before you respond." },
+        { x: 31, y: 28.5, title: "Filter", body: "Move between all conversations, those needing attention and those already taken over." },
+        { x: 43, y: 38.6, title: "Search and narrow down", body: "Search messages, numbers and sites, and filter by assistant or channel." },
+        { x: 88, y: 64, title: "Takeover on supported channels", body: "Open a WhatsApp or Telegram conversation to take over and reply yourself. Ask us about website chat." },
       ],
-    },
-    {
-      type: "shot", flip: true, eyebrow: "Filters",
-      title: "Find what needs attention",
-      body: "Move between all conversations, those needing attention and those already taken over. Search messages, numbers and sites, and filter by assistant or channel.",
-      screen: crops.inbox,
     },
     {
       type: "features", cols: 2,
@@ -872,7 +913,7 @@ export const pages: Record<string, Section[]> = {
     },
     { type: "shot", tone: "light", flip: true, title: "The steps you can add", body: "Ask AI, take an app action, stop unless a condition is true, or call any web API with an HTTP request.", screen: screens.workflowSteps },
     faq([["Is this no-code?", "The visual builder handles supported steps without writing application code. Connecting external services may still require credentials or technical setup."]], "Questions about automations"),
-    cta("Which follow-up does your team repeat every day?", [btn("Discuss my workflow", DEMO)]),
+    cta("Which follow-up does your team repeat every day?", [BOOK_DEMO]),
   ],
 
   connectors: [
@@ -918,7 +959,13 @@ export const pages: Record<string, Section[]> = {
         { title: "WhatsApp and other tools", body: "Messaging and external-service charges are separate where applicable." },
       ],
     },
-    { type: "callout", tone: "light", title: "Choose with your actual workload", body: "Bring an estimate of your customer conversations and the tasks you want to automate. We will help you understand which allowances matter for your setup.", ctas: [btn("Help me choose", DEMO + "?topic=plan")] },
+    {
+      type: "worksheet", id: "worksheet", eyebrow: "Your numbers",
+      title: "Work out what a plan is worth to you",
+      sub: "Replace every example value with your own. Each step of the calculation is shown, so you can check it.",
+      note: "An estimate from your inputs, not a promise. It leaves out setup time, WhatsApp and other provider charges, and your own AI keys.",
+    },
+    { type: "callout", tone: "light", title: "Choose with your actual workload", body: "Bring an estimate of your customer conversations and the tasks you want to automate. We will help you understand which allowances matter for your setup.", ctas: [btn("Book a demo", DEMO + "?topic=plan")] },
     { type: "callout", eyebrow: "Agencies", title: "Agency pricing is agreed separately", body: "Pilot pricing is agreed per client before onboarding. Talk to us about the scope, included usage and support responsibilities.", ctas: [sec("Explore agency pricing", "/agencies")] },
     faq([
       ["Are prices in US dollars?", "Yes. Check the final billing summary for the currency, billing period and any applicable tax."],
@@ -1077,7 +1124,7 @@ export const pages: Record<string, Section[]> = {
 
 const orbits: Record<string, string[]> = {
   chat: ["FAQS", "DOCUMENTS", "WEBSITE", "CATALOGUE", "WHATSAPP", "TELEGRAM"],
-  inbox: ["WHATSAPP", "TELEGRAM", "WEBSITE CHAT", "TAKEOVER"],
+  inbox: ["WHATSAPP", "TELEGRAM", "WEBSITE CHAT", "FILTERS"],
   knowledge: ["FAQS", "DOCUMENTS", "WEBSITE", "CATALOGUE", "TEXT"],
   apps: ["LEADS", "APPOINTMENTS", "TICKETS", "EXPENSES"],
   agents: ["KNOWLEDGE", "TOOLS", "RUNS", "SCHEDULES"],
@@ -1177,7 +1224,7 @@ export const seoCopy: Record<string, [string, string]> = {
   industries: ["AI Customer Assistants by Business Type | Suuper", "See how Suuper's customer assistant, conversation inbox and business apps fit service businesses, shops, clinics, restaurants, property and gyms."],
   privacy: ["Privacy Policy | Suuper", "How Suuper handles personal information when you use the service, contact us or use a business customer's assistant."],
   terms: ["Terms of Service | Suuper", "The terms that govern access to Suuper and the responsibilities of Suuper and its customers."],
-  refunds: ["Cancellation and Refunds | Suuper", "How to cancel a Suuper plan or request a payment review."],
+  refunds: ["Cancellation and Refunds | Suuper", "How to cancel a Suuper plan, when a cancellation takes effect, and how to ask us to review a payment."],
   ...Object.fromEntries(industryPages.map((p) => ["ind-" + p.key, [p.seoTitle, p.description]])),
   ...Object.fromEntries(guides.map((g) => ["article-" + g.slug, [g.seoTitle, g.description]])),
 };
