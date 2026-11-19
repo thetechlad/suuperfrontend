@@ -2,9 +2,9 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { captureUtm } from "@/lib/leads";
-import { consentValue, subscribeConsent } from "./FloatingUi";
+import { adsAllowed, analyticsAllowed, consentValue, subscribeConsent } from "./consent";
 
-// Analytics and ad pixels load only when an ID is configured AND the visitor chose "Accept all".
+// GA4 loads only with analytics consent and the Meta Pixel only with advertising consent, and only when an ID is configured.
 const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID;
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
@@ -17,12 +17,12 @@ function loadScript(src: string) {
   document.head.appendChild(el);
 }
 
-let loaded = false;
-function loadTrackers() {
-  if (loaded) return;
-  loaded = true;
+let gaLoaded = false;
+let pixelLoaded = false;
+function loadTrackers(analytics: boolean, ads: boolean) {
   const w = window as W;
-  if (GA4_ID) {
+  if (GA4_ID && analytics && !gaLoaded) {
+    gaLoaded = true;
     w.dataLayer = w.dataLayer ?? [];
     w.gtag = function gtag() {
       // eslint-disable-next-line prefer-rest-params -- gtag expects the arguments object
@@ -32,7 +32,8 @@ function loadTrackers() {
     w.gtag("config", GA4_ID);
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA4_ID)}`);
   }
-  if (META_PIXEL_ID) {
+  if (META_PIXEL_ID && ads && !pixelLoaded) {
+    pixelLoaded = true;
     const fbq = ((...a: unknown[]) => {
       fbq.q!.push(a);
     }) as NonNullable<W["fbq"]>;
@@ -46,10 +47,10 @@ function loadTrackers() {
 
 /** Records campaign parameters and, with consent, loads GA4 and the Meta Pixel. Renders nothing. */
 export function Tracking() {
-  const consent = useSyncExternalStore(subscribeConsent, consentValue, () => "");
+  const consent = useSyncExternalStore(subscribeConsent, consentValue, () => "" as const);
   useEffect(() => captureUtm(), []);
   useEffect(() => {
-    if (consent === "all" && (GA4_ID || META_PIXEL_ID)) loadTrackers();
+    loadTrackers(analyticsAllowed(consent), adsAllowed(consent));
   }, [consent]);
   return null;
 }

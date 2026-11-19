@@ -1,4 +1,4 @@
-import { articles, getPage, plans } from "@/content/site";
+import { getPage, guides, plans, seoCopy } from "@/content/site";
 import { SITE_URL } from "@/lib/routes";
 
 // schema.org structured data. Everything here mirrors content that is visible on the page.
@@ -19,8 +19,7 @@ const software: Schema = {
   url: SITE_URL,
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  description:
-    "An AI employee that answers customers on WhatsApp, Telegram and website chat, records leads, bookings and tickets in business apps, and hands over to the team.",
+  description: "AI customer assistants, a conversation inbox, business information, business apps and automation in one workspace.",
   publisher: { "@id": SITE_URL + "/#org" },
   offers: plans.map((p) => ({
     "@type": "Offer",
@@ -69,23 +68,22 @@ export function pageSchemas(pageKey: string, path: string): Schema[] {
   }
 
   if (pageKey.startsWith("article-")) {
-    const a = articles.find((x) => "article-" + x.slug === pageKey);
-    if (a) {
+    const g = guides.find((x) => "article-" + x.slug === pageKey);
+    if (g) {
       out.push({
         "@type": "Article",
-        headline: a.title,
-        description: a.lead,
-        image: SITE_URL + a.photo,
+        headline: g.title,
+        description: g.description,
         mainEntityOfPage: SITE_URL + path,
         author: { "@id": SITE_URL + "/#org" },
         publisher: org,
       });
-      out.push(breadcrumbs(path, a.title));
+      out.push(breadcrumbs(path, g.title));
     }
   } else if (path.split("/").filter(Boolean).length > 1) {
     const first = sections[0];
-    const title = first && "title" in first && typeof first.title === "string" ? first.title : undefined;
-    out.push(breadcrumbs(path, title ?? label(path.split("/").pop() ?? "")));
+    const title = first && "title" in first && typeof first.title === "string" ? first.title : (seoCopy[pageKey]?.[0] ?? label(path.split("/").pop() ?? ""));
+    out.push(breadcrumbs(path, title));
   }
 
   return out;

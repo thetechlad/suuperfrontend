@@ -2,7 +2,7 @@
 
 // Client side of website lead capture (see src/app/api/lead/route.ts).
 
-import { consentValue } from "@/components/site/FloatingUi";
+import { adsAllowed, consentValue } from "@/components/site/consent";
 import { trackConversion } from "@/components/site/Tracking";
 
 const UTM_KEY = "suuper-utm";
@@ -26,7 +26,7 @@ function savedUtm(): Record<string, string> {
   }
 }
 
-export type LeadSource = "demo" | "contact" | "apply" | "newsletter" | "guide";
+export type LeadSource = "demo" | "contact" | "apply";
 
 /** Sends a form's fields (plus any extras) to the lead endpoint. Throws with a readable message on failure. */
 export async function submitLead(source: LeadSource, form: HTMLFormElement, extra: Record<string, string> = {}) {
@@ -40,7 +40,7 @@ export async function submitLead(source: LeadSource, form: HTMLFormElement, extr
   const res = await fetch("/api/lead", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ source, page: location.pathname, fields: { ...fields, ...extra }, utm: savedUtm(), hp, consent: consentValue() === "all" }),
+    body: JSON.stringify({ source, page: location.pathname, fields: { ...fields, ...extra }, utm: savedUtm(), hp, consent: adsAllowed(consentValue()) }),
   }).catch(() => null);
   if (!res) throw new Error("Network error. Check your connection and try again.");
   if (!res.ok) {

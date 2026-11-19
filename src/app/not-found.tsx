@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <SiteChrome>
-      <Sections sections={pages.notfound} pageKey="notfound" path="" />
+      <Sections sections={pages.notfound} path="" />
     </SiteChrome>
   );
 }

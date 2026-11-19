@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { publicPaths, SITE_URL } from "@/lib/routes";
 
-const legal = new Set(["/privacy", "/terms", "/refunds", "/status"]);
+const legal = new Set(["/privacy", "/terms", "/refunds"]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return publicPaths.map((path) => ({
