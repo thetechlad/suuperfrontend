@@ -3,6 +3,7 @@ import { Accent, CtaLink, splitTitle, Underline } from "@/components/ui";
 import { BrowserFrame, ExchangeCard } from "./blocks";
 import { HeroBackdrop, orbitPos } from "./Hero";
 import { HeroCanvas } from "./HeroCanvas";
+import { ProductLoop } from "./ProductLoop";
 
 // On the dark hero the first CTA is teal and the rest are outlined.
 const heroCta = (c: Cta, i: number): Cta => ({ ...c, variant: i === 0 ? "primary" : "outline" });
@@ -52,6 +53,12 @@ export function PageHero({ s }: { s: PageHeroSection }) {
           {v?.kind === "exchange" && (
             <div className="mt-14 w-full max-w-[520px] animate-[pop_.8s_.45s_both]">
               <ExchangeCard exchange={v.exchange} />
+            </div>
+          )}
+          {v?.kind === "loop" && (
+            <div className="mt-14 w-full max-w-[1040px] animate-[pop_.8s_.45s_both] text-left">
+              <ProductLoop loop={v.loop} priority />
+              <p className="mt-3 text-center font-mono text-[10.5px] tracking-[.1em] text-paper/55">REAL SCREENS · DEMO WORKSPACE WITH SAMPLE DATA</p>
             </div>
           )}
           {v?.kind === "screen" && (

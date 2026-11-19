@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: HOME_TITLE,
     description: HOME_DESCRIPTION,
     siteName: "Suuper",
-    images: ["/images/og-boutique.jpg"],
+    images: ["/og-suuper.jpg"],
     type: "website",
   },
   twitter: { card: "summary_large_image" },

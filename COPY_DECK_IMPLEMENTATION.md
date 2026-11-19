@@ -169,3 +169,27 @@ At the owner's request (19 Nov), the site keeps its **original design language**
   - demo request with `?plan=growth` carried through
   - agency application
 - Cookie banner, preferences dialog (saved "analytics" only), and the skip link as the first tab stop.
+
+## Visuals (19 Nov, second pass)
+
+- **Stock photos:** all 28 removed. 25 were AI-generated (glowing dashboards, invented UI, a fake "SmileCare" brand), the other 3 were decorative stock people, and none had a licence record.
+- **Product loops:** 8 Remotion loops (`remotion/src/loops.ts`, rendered to `public/loops/`), each with a landscape cut (1280×800) and a portrait phone cut (720×900).
+  - Every scene is a real screenshot from the demo workspace. The camera moves to the relevant control and draws a highlight ring.
+  - The only text inside the video is a short step label. The same steps are listed as text on the page and in the captions for screen readers.
+  - A loop plays only while it is on screen, has a pause/play control, and doesn't autoplay when the visitor has asked for reduced motion.
+- **Homepage:** a large "after hello" loop, then the three benefits, then a six-part product showcase, one loop per product area.
+- **Product pages:** the assistant, business information, apps, team agents, automations, integrations and security heroes each use their own loop.
+- **Readable crops:** the inbox, answer test and appointment-request crops sit on the pages that need them, with narrower phone crops.
+- **Failure states shown:** a failed agent run, an MCP tool error, and a failed webhook delivery with "Resend now".
+- **Header menus:** the product menu uses loop posters. The solutions menu shows each industry's sample conversation instead of a photo.
+- **Social card:** `public/og-suuper.jpg`, rendered from a real inbox screen.
+- **Personal data:**
+  - the account handle is blanked on every audit-log row, including the live `/security` screenshot
+  - screens with phone numbers (Today list, app dashboard, Ask AI) are not used
+  - the conversation whose price answer contradicts the clinic FAQ is not used
+- **Still missing (to request):**
+  - leads/CRM, ticket and expense app views
+  - workflow run history, including a failure
+  - the WhatsApp connection form, with no credentials
+  - a taken-over conversation, with numbers masked
+  - 2× or mobile-width captures, so loops can zoom further without softening

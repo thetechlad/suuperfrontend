@@ -5,7 +5,7 @@ import { getPage, seoCopy } from "@/content/site";
 import { JsonLd, pageSchemas } from "@/lib/schema";
 import { duplicateOf } from "@/lib/routes";
 
-const OG_IMAGE = "/images/og-boutique.jpg";
+const OG_IMAGE = "/og-suuper.jpg";
 
 /** Canonical URL, Open Graph and Twitter tags for one page. Titles come from the copy deck and are used as written. */
 export function seo({ title, description, path, type = "website" }: { title: string; description: string; path: string; type?: "website" | "article" }): Metadata {

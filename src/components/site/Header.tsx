@@ -156,12 +156,11 @@ function IndustriesMenu() {
           ))}
         </div>
         <div className="flex flex-col border-l border-paper/8 px-[30px] py-8">
-          <span
-            role="img"
-            aria-label={feat.name}
-            className="block h-[150px] w-full rounded-[14px] bg-cover bg-center"
-            style={{ backgroundImage: `url(${feat.src})` }}
-          />
+          <div className="flex flex-col gap-2 rounded-[14px] border border-paper/10 bg-ink p-4 text-[13px] leading-snug">
+            <span className="self-end rounded-[12px_12px_4px_12px] bg-paper px-3 py-2 text-ink">{feat.sample.q}</span>
+            <span className="max-w-[92%] self-start rounded-[12px_12px_12px_4px] bg-teal px-3 py-2 text-ink">{feat.sample.a}</span>
+            <span className="mt-1 font-mono text-[9.5px] tracking-[.12em] text-paper/55">SAMPLE CONVERSATION</span>
+          </div>
           <p className="mt-[18px] text-[13px] text-paper/55">{groupOf(industryGroups, hover)}</p>
           <p className="mt-1.5 font-display text-[26px] font-bold tracking-[-.02em]">{feat.name}</p>
           <p className="mt-[18px] border-b border-paper/10 pb-3 font-mono text-[11px] tracking-[.14em] text-paper/60">SAMPLE SETUP COVERS</p>

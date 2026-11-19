@@ -31,7 +31,11 @@ export type Exchange = {
   caption: string;
 };
 
+/** A Remotion product loop (public/loops): `id`.mp4 landscape and `id`-m.mp4 portrait for phones. */
+export type Loop = { id: string; title: string; steps: string[] };
+
 export type HeroVisual =
+  | { kind: "loop"; loop: Loop }
   | { kind: "screen"; screen: Screen }
   | { kind: "exchange"; exchange: Exchange }
   /** Homepage: a sample conversation, then the inbox where the team picks it up. */
@@ -95,9 +99,18 @@ export type WalkSection = Base & {
   type: "walk";
   title: string;
   body: string;
-  steps: { label: string; body: string; screen: Screen }[];
+  loop: Loop;
   video: Video;
   videoLabel: string;
+};
+
+/** Alternating rows, one product area each, with its loop. */
+export type ShowcaseSection = Base & {
+  type: "showcase";
+  eyebrow?: string;
+  title: string;
+  sub?: string;
+  rows: { eyebrow: string; title: string; body: string; link: Cta; loop: Loop }[];
 };
 
 /** A large screenshot with numbered callouts placed over it (x and y are percentages). */
@@ -205,6 +218,7 @@ export type Section =
   | FeaturesSection
   | StepsSection
   | WalkSection
+  | ShowcaseSection
   | AnnotatedSection
   | ShotSection
   | VideoSection
@@ -225,7 +239,7 @@ export type Section =
 export type NavItem = { label: string; href: string; desc: string; tag: string };
 export type MegaGroup = { label: string; items: string[] };
 export type ResourceTile = { label: string; href: string; color: string; icon: string; isNew?: boolean };
-export type Industry = { key: string; name: string; href: string; desc: string; src: string };
+export type Industry = { key: string; name: string; href: string; desc: string; sample: { q: string; a: string } };
 /** A plan feature line. */
 export type Plan = {
   name: string;

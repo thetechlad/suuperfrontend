@@ -16,13 +16,13 @@ import {
   Steps,
 } from "./blocks";
 import { Book } from "./Book";
-import { Apply, AppTabs, Catalog, Contact, Pricing, Walk } from "./interactive";
+import { Apply, AppTabs, Catalog, Contact, Pricing, Showcase, Walk } from "./interactive";
 import { PageHero } from "./PageHero";
 
 /** Full-bleed sections that don't take part in the alternating plain/dotted bands. */
 const bandless = new Set<Section["type"]>(["ohero", "pagehero", "strip", "cta", "pricing", "contact", "article", "legal", "book"]);
 /** Sections that carry a numbered kicker pill. */
-const numbered = new Set<Section["type"]>(["features", "steps", "walk", "annotated", "shot", "video", "availability", "catalog", "apptabs", "guides", "apply"]);
+const numbered = new Set<Section["type"]>(["features", "steps", "walk", "annotated", "shot", "video", "availability", "catalog", "apptabs", "guides", "apply", "showcase"]);
 
 /** Kicker text for the numbered pill: the section's eyebrow, else a label for its kind. */
 function kickerOf(s: Section): string {
@@ -48,6 +48,7 @@ function SectionView({ s, band, num, path }: { s: Section; band: Band; num: stri
     case "features": return <Features s={s} band={band} num={num} kicker={kicker} />;
     case "steps": return <Steps s={s} band={band} num={num} kicker={kicker} />;
     case "walk": return <Walk s={s} band={band} num={num} kicker={kicker} />;
+    case "showcase": return <Showcase s={s} band={band} num={num} kicker={kicker} />;
     case "annotated": return <Annotated s={s} band={band} num={num} kicker={kicker} />;
     case "shot": return <Shot s={s} band={band} num={num} kicker={kicker} />;
     case "video": return <ProductVideo s={s} band={band} num={num} />;

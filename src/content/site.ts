@@ -17,6 +17,7 @@ import type {
   Industry,
   Integration,
   MegaGroup,
+  Loop,
   NavItem,
   Plan,
   ResourceTile,
@@ -80,7 +81,6 @@ const crop = (file: string, w: number, h: number, path: string, label: string, a
 /** Adds the phone crop (same file name with "-m"). */
 const m = <T extends { src: string }>(sc: T, w: number, h: number) => ({ ...sc, mobile: { src: sc.src.replace(".webp", "-m.webp"), w, h } });
 export const crops = {
-  customerQuestion: m(crop("crop-customer-question", 476, 526, "/bots/widgets", "Customer question", "Website chat preview: a visitor asks whether the business delivers on weekends and the assistant replies with the delivery hours", "Website chat preview"), 308, 364),
   answerTest: { ...crop("crop-answer-test", 764, 512, "/knowledge/documents", "Business information", "Answer test: the question 'Can I cancel my appointment tomorrow?' matched against the clinic's policy and FAQ passages, with match scores", "Answer test against a sample clinic's FAQs"), mobileScroll: true },
   inbox: m(crop("crop-inbox", 768, 560, "/bots/conversations", "Conversation inbox", "Conversation inbox with All, Needs attention and Taken over filters, search, bot and channel filters, and a note that WhatsApp and Telegram chats can be taken over", "Conversation inbox"), 360, 258),
   requests: m(crop("crop-requests", 606, 494, "/apps", "Next step", "Appointments status board: four requests in the Requested column waiting for confirmation, and two confirmed appointments", "Appointment requests on a status board"), 290, 386),
@@ -94,9 +94,21 @@ export const videos = {
   apps: video("suuper-apps", "Product walkthrough: apps, team agents and workflows"),
 };
 
+/** Remotion product loops built from the real screenshots (remotion/src/loops.ts), in public/loops. */
+const loop = (id: string, title: string, steps: string[]): Loop => ({ id, title, steps });
+export const loops = {
+  home: loop("loop-home", "Product loop: from a customer question to a request your team confirms", ["A customer asks", "The answer comes from your information", "Your team sees the conversation", "The customer gets a request reference", "The request waits for your confirmation"]),
+  assistant: loop("loop-assistant", "Product loop: setting up a customer assistant", ["Name and instructions", "Model and business information", "Optional actions, with a warning", "Review before creating", "Website chat in your colours", "Preview before it goes live"]),
+  knowledge: loop("loop-knowledge", "Product loop: adding business information and testing it", ["Create a knowledge base", "Add FAQs, files, text or pages", "Processing", "Ready", "Test which passages match"]),
+  apps: loop("loop-apps", "Product loop: installing an appointments app and handling requests", ["Pick a ready-made app", "Answer a few questions", "Name, colour and icon", "Ready, with sample data", "Work from the calendar", "Customers request a time", "Requests wait for confirmation"]),
+  agents: loop("loop-agents", "Product loop: a team agent, its tools and its runs", ["Instructions and model", "Choose the tools it may use", "Succeeded and failed runs", "Request, answer and steps", "Each tool call's input and output"]),
+  workflows: loop("loop-workflows", "Product loop: building a workflow", ["Start from a template", "Trigger: data sent to a webhook", "Ask AI to summarise", "Act in a connected app", "Conditions, AI, actions, HTTP"]),
+  integrations: loop("loop-integrations", "Product loop: integrations, MCP servers and webhooks", ["Each card lists its actions", "Support and e-commerce tools", "Connect with your credentials", "Add an MCP server by URL", "Test a tool, including errors", "Choose webhook events", "See a failed delivery and resend"]),
+  security: loop("loop-security", "Product loop: roles, permissions and the audit log", ["Built-in roles", "Choose permissions", "Recorded workspace activity"]),
+};
+
 // ---------- Navigation ----------
 
-const img = (name: string) => `/images/${name}.jpg`;
 
 export const nav: { product: NavItem[]; solutions: NavItem[]; company: NavItem[] } = {
   product: [
@@ -124,13 +136,17 @@ export const nav: { product: NavItem[]; solutions: NavItem[]; company: NavItem[]
   ],
 };
 
-const industryPhoto: Record<string, string> = {
-  local: img("hvac-technician"), ecommerce: img("warehouse-packing"), clinics: img("clinic-reception"),
-  restaurants: img("bistro-reservations"), realestate: img("apartment-viewing"), gyms: img("gym-floor"),
+const industrySample: Record<string, { q: string; a: string }> = {
+  local: { q: "Do you service split AC units in my area?", a: "Which area are you in? I can check our listed coverage and help collect the details for the team." },
+  ecommerce: { q: "Which charger fits my battery?", a: "What is the battery type and capacity? I can help compare the listed specifications." },
+  clinics: { q: "How do I request a check-up?", a: "I can explain the request process and share the clinic's published information." },
+  restaurants: { q: "Can we request a table for six on Friday?", a: "What time would you prefer? The restaurant will need to confirm availability." },
+  realestate: { q: "I'm looking for a three-bedroom apartment.", a: "Which area and budget range do you have in mind?" },
+  gyms: { q: "Do you offer a beginner class?", a: "I can share the beginner options in our schedule. Are you interested in group classes or coaching?" },
 };
 export const industries: Industry[] = nav.solutions.map((n) => {
   const key = n.href.split("/").pop()!;
-  return { key, name: n.label, href: n.href, desc: n.desc, src: industryPhoto[key] };
+  return { key, name: n.label, href: n.href, desc: n.desc, sample: industrySample[key] };
 });
 
 // Mega menus (original header design).
@@ -141,8 +157,8 @@ export const productGroups: MegaGroup[] = [
   { label: "Automate the follow-up", items: ["/workflows", "/agents"] },
 ];
 export const productImages: Record<string, string> = {
-  "/chat": img("boutique-assistant"), "/inbox": img("unified-support-desk"), "/connectors": img("coding-workspace"), "/knowledge": img("paperwork-to-digital"),
-  "/apps": img("welcoming-team"), "/workflows": img("workflow-meeting"), "/agents": img("sunrise-tasks"),
+  "/chat": "/loops/loop-assistant.jpg", "/inbox": "/loops/loop-home.jpg", "/connectors": "/loops/loop-integrations.jpg", "/knowledge": "/loops/loop-knowledge.jpg",
+  "/apps": "/loops/loop-apps.jpg", "/workflows": "/loops/loop-workflows.jpg", "/agents": "/loops/loop-agents.jpg",
 };
 export const industryGroups: MegaGroup[] = [
   { label: "Appointments", items: ["clinics", "gyms"] },
@@ -548,12 +564,7 @@ export const pages: Record<string, Section[]> = {
       type: "walk", id: "how",
       title: "See what happens after hello",
       body: "A customer asks about your service. Your assistant answers from the information you provide. When the request needs your team, the conversation is there to review and follow up.",
-      steps: [
-        { label: "Customer question", body: "A customer asks on your website, WhatsApp or Telegram.", screen: crops.customerQuestion },
-        { label: "Business information", body: "The assistant answers from the sources you added. Test which passages match before launch.", screen: crops.answerTest },
-        { label: "Conversation inbox", body: "Your team sees the conversation and can take over supported WhatsApp and Telegram chats.", screen: crops.inbox },
-        { label: "Next step", body: "A request waits in an app until your team confirms it.", screen: crops.requests },
-      ],
+      loop: loops.home,
       video: videos.overview,
       videoLabel: "Watch the walkthrough",
     },
@@ -564,6 +575,19 @@ export const pages: Record<string, Section[]> = {
         { title: "Give common questions a useful answer", body: "Services, opening hours, delivery policies and product details should not require the same explanation every day. Give your assistant the information your team already uses, then test its responses before launch.", link: sec("Explore the assistant", "/chat") },
         { title: "Keep the conversation and the work together", body: "Review customer chats in the inbox. Organise leads, appointment requests and support tickets in business apps. Add the follow-up workflow that fits how your team works.", link: sec("Explore business apps", "/apps") },
         { title: "Make room for a person", body: "Some customers need more than an automated reply. Review the context and take over supported WhatsApp and Telegram conversations when a person should handle the next step.", link: sec("See the inbox", "/inbox") },
+      ],
+    },
+    {
+      type: "showcase", id: "product", eyebrow: "The product",
+      title: "Everything after the reply, in one workspace",
+      sub: "Each loop below is recorded from the product itself, using a demo workspace with sample data.",
+      rows: [
+        { eyebrow: "Customer assistant", title: "Your business information, ready for the next question.", body: "Create an assistant that helps customers understand your services, products and policies. Test it with your own questions, then connect the channels you need.", link: sec("Explore the assistant", "/chat"), loop: loops.assistant },
+        { eyebrow: "Business information", title: "Better answers start with the right information.", body: "Bring together the prices, policies, services and product details your customers ask about. Choose which sources each assistant uses and test the answers they support.", link: sec("Explore business information", "/knowledge"), loop: loops.knowledge },
+        { eyebrow: "Business apps", title: "Give the work after the conversation a place to live.", body: "Use ready-made business apps to organise leads, appointment requests, support tickets and expenses. Requests stay pending until your team confirms them.", link: sec("Explore business apps", "/apps"), loop: loops.apps },
+        { eyebrow: "Automations", title: "Set the next step in motion.", body: "Build repeatable workflows with triggers, conditions and actions. Connect the work in Suuper to supported tools your team already uses.", link: sec("Explore automations", "/workflows"), loop: loops.workflows },
+        { eyebrow: "Team agents", title: "Give your team help with the work behind the reply.", body: "Create internal AI agents that search your information and use connected tools. Inspect every run, including the ones that failed.", link: sec("Explore team agents", "/agents"), loop: loops.agents },
+        { eyebrow: "Integrations", title: "Connect the tools that make the next step possible.", body: "Choose integrations by the actions you need. Test MCP tools and webhook deliveries, and see what happens when something fails.", link: sec("Explore integrations", "/connectors"), loop: loops.integrations },
       ],
     },
     {
@@ -615,14 +639,14 @@ export const pages: Record<string, Section[]> = {
       title: "Your business information, ready for the next question.",
       body: "Create an assistant that helps customers understand your services, products and policies. Test it with your own questions, then connect the channels you need.",
       ctas: [BOOK_DEMO, sec("See an example", "#example")],
-      visual: { kind: "screen", screen: screens.widget },
+      visual: { kind: "loop", loop: loops.assistant },
     },
     {
       type: "shot", tone: "light", id: "example",
       title: "One source, one answer you can check",
       body: "Ask a customer question and see which passages from your business information match it. If nothing relevant comes up, the answer is missing from your sources.",
       points: ["Matching passages are shown for each test question", "Improve the source, then test again"],
-      screen: screens.knowledgeTest,
+      screen: crops.answerTest,
     },
     {
       type: "features", cols: 3,
@@ -648,7 +672,6 @@ export const pages: Record<string, Section[]> = {
       body: "Use supported connected tools and app actions for the next step in a conversation. Choose what the assistant can do and test the result before customers rely on it.",
       screen: screens.botActions,
     },
-    { type: "video", title: "Watch a setup walkthrough", sub: "Choosing a model and business information, testing what the assistant would read, and adding website chat.", video: videos.bots },
     faq([
       ["Can it answer from a PDF?", "Documents and FAQs are supported sources. Check processing status and test the relevant questions after adding a source."],
       ["Can it answer order questions?", "Order lookup depends on a supported store connection and the available action. We can demonstrate the setup for your store."],
@@ -675,6 +698,12 @@ export const pages: Record<string, Section[]> = {
       ],
     },
     {
+      type: "shot", flip: true, eyebrow: "Filters",
+      title: "Find what needs attention",
+      body: "Move between all conversations, those needing attention and those already taken over. Search messages, numbers and sites, and filter by assistant or channel.",
+      screen: crops.inbox,
+    },
+    {
       type: "features", cols: 2,
       eyebrow: "Inbox", title: "Built for the next reply",
       items: [
@@ -697,7 +726,7 @@ export const pages: Record<string, Section[]> = {
       title: "Better answers start with the right information.",
       body: "Bring together the prices, policies, services and product details your customers ask about. Choose which sources each assistant uses and test the answers they support.",
       ctas: [btn("See knowledge setup", "#setup")],
-      visual: { kind: "screen", screen: screens.knowledge },
+      visual: { kind: "loop", loop: loops.knowledge },
     },
     {
       type: "features", tone: "light", cols: 4,
@@ -746,6 +775,7 @@ export const pages: Record<string, Section[]> = {
       title: "Give the work after the conversation a place to live.",
       body: "Use ready-made business apps to organise leads, appointment requests, support tickets and expenses. Give your team useful views of the work they need to handle.",
       ctas: [btn("Explore the apps", "#apps"), sec("Book a demo", DEMO)],
+      visual: { kind: "loop", loop: loops.apps },
     },
     {
       type: "apptabs", tone: "light", id: "apps",
@@ -753,7 +783,7 @@ export const pages: Record<string, Section[]> = {
       sub: "Each app opens with sample data so you can explore the views before handling real work.",
       tabs: [
         { label: "Leads and CRM", title: "Leads and CRM", body: "Keep enquiries in a pipeline, review follow-ups and see which opportunities need attention. Start with the fields and stages that fit your process.", screens: [screens.appsDiscover], note: "Views include a dashboard, pipeline, follow-ups due and a public page." },
-        { label: "Appointments", title: "Appointments and requests", body: "Review appointment records in a calendar, daily list or status board. Use a public form to collect booking requests from customers.", screens: [screens.calendar, screens.bookingPage, screens.bookingDone] },
+        { label: "Appointments", title: "Appointments and requests", body: "Review appointment records in a calendar, daily list or status board. Use a public form to collect booking requests from customers.", screens: [screens.calendar, crops.requests, screens.bookingDone] },
         { label: "Support tickets", title: "Support tickets", body: "Log issues, assign responsibility and track progress through the work. Give your team a shared view of open and overdue tickets.", screens: [screens.appsDiscover], note: "Views include a dashboard, board, my tickets, overdue, all tickets and a public page." },
         { label: "Expenses", title: "Expenses", body: "Record business spending and organise claims for review. Use the available views to understand what has been submitted and what needs attention.", screens: [screens.appsDiscover] },
       ],
@@ -770,7 +800,6 @@ export const pages: Record<string, Section[]> = {
       body: "Configure supported assistant actions or workflows to create records from customer interactions. Test the fields and destination so the information reaches the right place.",
       ctas: [sec("Explore automations", "/workflows")],
     },
-    { type: "video", tone: "light", title: "Watch apps, team agents and workflows together", video: videos.apps },
     faq([
       ["Is a booking request automatically confirmed?", "A request needs confirmation unless your configured workflow successfully reserves the appointment. Make that distinction clear to customers."],
       ["Can customers submit information themselves?", "Supported apps include public forms. Choose the information the form needs and how your team will review it."],
@@ -784,6 +813,7 @@ export const pages: Record<string, Section[]> = {
       title: "Give your team help with the work behind the reply.",
       body: "Create internal AI agents that search your information and use connected tools. Run a task when you need it or configure a supported schedule.",
       ctas: [btn("See a team agent", "#run"), sec("Explore automations", "/workflows")],
+      visual: { kind: "loop", loop: loops.agents },
     },
     {
       type: "shot", tone: "light", id: "run",
@@ -820,6 +850,7 @@ export const pages: Record<string, Section[]> = {
       title: "Set the next step in motion.",
       body: "Build repeatable workflows with triggers, conditions and actions. Connect the work in Suuper to supported tools your team already uses.",
       ctas: [btn("See a workflow", "#example"), sec("Book a demo", DEMO)],
+      visual: { kind: "loop", loop: loops.workflows },
     },
     {
       type: "shot", tone: "light", id: "example",
@@ -850,6 +881,7 @@ export const pages: Record<string, Section[]> = {
       title: "Connect the tools that make the next step possible.",
       body: "Bring customer channels and business tools into your setup. Choose integrations by the actions you need, from looking up information to sending a team update.",
       ctas: [btn("Explore integrations", "#catalogue"), sec("Discuss my tools", "/contact")],
+      visual: { kind: "loop", loop: loops.integrations },
     },
     {
       type: "features", tone: "light", cols: 3,
@@ -978,6 +1010,7 @@ export const pages: Record<string, Section[]> = {
       title: "Understand the controls behind your setup.",
       body: "Customer conversations involve business information and connected tools. Review how access, credentials and actions fit your workflow before launch.",
       ctas: [btn("Ask a data-handling question", "/contact?reason=data")],
+      visual: { kind: "loop", loop: loops.security },
     },
     {
       type: "features", tone: "light", cols: 2,

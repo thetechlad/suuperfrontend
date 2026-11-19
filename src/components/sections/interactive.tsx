@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import { allowanceRows, billingCycles, plans } from "@/content/site";
-import type { AppTabsSection, ApplySection, CatalogSection, WalkSection } from "@/content/types";
+import type { AppTabsSection, ApplySection, CatalogSection, ShowcaseSection, WalkSection } from "@/content/types";
 import { AccentTitle, cx, inputClass, SectionHeader } from "@/components/ui";
 import { honeypotProps, submitLead } from "@/lib/leads";
 import { type Band, BrowserFrame, StatusBadge, Wrap } from "./blocks";
 import { HeroBackdrop } from "./Hero";
+import { ProductLoop } from "./ProductLoop";
 
 const noSubscribe = () => () => {};
 
@@ -61,7 +62,30 @@ export function Walk({ s, band, num, kicker }: { s: WalkSection; band: Band; num
   return (
     <Wrap band={band} id={s.id}>
       <SectionHeader num={num} kicker={kicker} title={s.title} sub={s.body} />
-      <div className="mt-6 text-center">
+      {showVideo ? (
+        <figure className="mx-auto mt-10 max-w-[1100px]">
+          <div className="overflow-hidden rounded-2xl border border-paper/12 bg-black shadow-[0_12px_32px_rgba(0,0,0,.35)]">
+            <video className="block aspect-video h-auto w-full" src={s.video.src} poster={s.video.poster} controls autoPlay playsInline muted aria-label={s.video.title} />
+          </div>
+          <figcaption className="mt-3 text-center font-mono text-[11px] tracking-[.1em] text-paper/55">{s.video.caption.toUpperCase()}</figcaption>
+        </figure>
+      ) : (
+        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-10">
+          <ProductLoop loop={s.loop} />
+          <ol className="m-0 flex list-none flex-col gap-2.5 p-0" aria-label="What the loop shows">
+            {s.loop.steps.map((st, n) => (
+              <li key={st} className="card flex items-start gap-3.5 px-5 py-4">
+                <span aria-hidden className="grid size-7 flex-none place-items-center rounded-full bg-teal font-mono text-[10.5px] font-bold text-ink">
+                  {(n < 9 ? "0" : "") + (n + 1)}
+                </span>
+                <span className="text-[15.5px] leading-snug font-medium">{st}</span>
+              </li>
+            ))}
+            <li className="mt-2 font-mono text-[10.5px] leading-relaxed tracking-[.1em] text-paper/55">REAL SCREENS · DEMO WORKSPACE WITH SAMPLE DATA</li>
+          </ol>
+        </div>
+      )}
+      <div className="mt-8 text-center">
         <button
           type="button"
           onClick={() => setShowVideo((v) => !v)}
@@ -69,42 +93,49 @@ export function Walk({ s, band, num, kicker }: { s: WalkSection; band: Band; num
           className="inline-flex min-h-12 items-center gap-2 rounded-full border border-paper/35 px-[26px] py-[14px] text-[15px] font-semibold hover:border-teal"
         >
           <span aria-hidden className="text-teal">{showVideo ? "✕" : "▶"}</span>
-          {showVideo ? "Back to the steps" : s.videoLabel}
+          {showVideo ? "Back to the product loop" : s.videoLabel}
         </button>
       </div>
-      {showVideo ? (
-        <figure className="mx-auto mt-9 max-w-[960px]">
-          <div className="overflow-hidden rounded-2xl border border-paper/12 bg-black shadow-[0_12px_32px_rgba(0,0,0,.35)]">
-            <video className="block aspect-video h-auto w-full" src={s.video.src} poster={s.video.poster} controls autoPlay playsInline muted aria-label={s.video.title} />
-          </div>
-          <figcaption className="mt-3 text-center font-mono text-[11px] tracking-[.1em] text-paper/55">{s.video.caption.toUpperCase()}</figcaption>
-        </figure>
-      ) : (
-        // One step per real screenshot crop: 2×2 on wide screens, a single column on phones.
-        <ol className="m-0 mt-12 grid list-none gap-x-6 gap-y-12 p-0 md:grid-cols-2">
-          {s.steps.map((st, n) => (
-            <li key={st.label} className="flex min-w-0 flex-col">
-              <div className="flex items-start gap-3.5">
-                <span aria-hidden className="grid size-8 flex-none place-items-center rounded-full bg-teal font-mono text-[11px] font-bold text-ink">
-                  {(n < 9 ? "0" : "") + (n + 1)}
-                </span>
-                <div>
-                  <h3 className="font-display text-[19px] leading-tight font-semibold">
-                    <span className="sr-only">Step {n + 1}: </span>
-                    {st.label}
-                  </h3>
-                  <p className="mt-1.5 text-[15px] leading-[1.5] text-paper/72">{st.body}</p>
-                </div>
-              </div>
-              <div className="mt-5 flex flex-1 items-start justify-center">
-                <div className="w-full" style={{ maxWidth: st.screen.w }}>
-                  <BrowserFrame screen={st.screen} />
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
+    </Wrap>
+  );
+}
+
+/** One product area per row, text beside its loop, alternating sides. */
+export function Showcase({ s, band, num, kicker }: { s: ShowcaseSection; band: Band; num: string; kicker: string }) {
+  return (
+    <Wrap band={band} id={s.id}>
+      <SectionHeader num={num} kicker={kicker} title={s.title} sub={s.sub} />
+      <div className="mt-16 flex flex-col gap-20 md:gap-28">
+        {s.rows.map((r, i) => (
+          <article
+            key={r.eyebrow}
+            className={cx(
+              "grid items-center gap-8 lg:gap-14",
+              i % 2 === 1 ? "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,.65fr)]" : "lg:grid-cols-[minmax(0,.65fr)_minmax(0,1.35fr)]",
+            )}
+          >
+            <div className={cx(i % 2 === 1 && "lg:order-2")}>
+              <p className="font-mono text-[11px] tracking-[.16em] text-teal">{(i < 9 ? "0" : "") + (i + 1)} · {r.eyebrow.toUpperCase()}</p>
+              <h3 className="mt-4 text-balance font-display text-[clamp(28px,3.4vw,44px)] leading-[1.02] font-semibold tracking-[-.045em]">
+                <AccentTitle title={r.title} />
+              </h3>
+              <p className="mt-5 text-[17px] leading-relaxed text-paper/72">{r.body}</p>
+              <ol className="mt-6 flex flex-col gap-2">
+                {r.loop.steps.map((st, n) => (
+                  <li key={st} className="flex gap-3 text-[15px] text-paper/85">
+                    <span aria-hidden className="font-mono text-[11px] leading-6 text-teal">{(n < 9 ? "0" : "") + (n + 1)}</span>
+                    {st}
+                  </li>
+                ))}
+              </ol>
+              <Link href={r.link.href} className="mt-7 inline-block border-b-[1.5px] border-teal pb-1 text-[15px] font-semibold">
+                {r.link.label} →
+              </Link>
+            </div>
+            <ProductLoop loop={r.loop} />
+          </article>
+        ))}
+      </div>
     </Wrap>
   );
 }
