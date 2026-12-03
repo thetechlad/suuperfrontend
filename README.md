@@ -1,7 +1,6 @@
 # Suuper frontend
 
-Marketing site, signup/onboarding flow and dashboard for Suuper, built from the Claude Design file
-"Suuper — Your business, on autopilot."
+Marketing site, signup/onboarding flow and dashboard for Suuper, "Your business, on autopilot."
 
 Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4.
 
