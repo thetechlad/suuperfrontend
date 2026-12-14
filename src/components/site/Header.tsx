@@ -327,12 +327,12 @@ export function Header() {
 
   return (
     <>
-      <AnnouncementBar />
+      {pathname !== "/" && <AnnouncementBar />}
       <header
         className="sticky top-0 z-80 border-b border-paper/10 bg-ink/58 shadow-[inset_0_-1px_0_rgb(255_255_255/.03)] backdrop-blur-[22px] backdrop-saturate-170"
         onMouseLeave={() => setMenu(null)}
       >
-        <div className="mx-auto flex max-w-[1240px] items-center gap-[22px] px-6 py-3">
+        <div className="mx-auto flex max-w-[1240px] items-center gap-[22px] px-6 py-3 max-[380px]:gap-1 max-[380px]:px-2">
           <Logo />
           <nav ref={navRef} className="mx-auto hidden items-center gap-1 text-sm font-medium nav:flex">
             <div onMouseEnter={() => setMenu("product")}>
@@ -384,7 +384,7 @@ export function Header() {
             </div>
           </nav>
           <span className="flex-1 nav:hidden" />
-          <div className="flex items-center gap-3 min-[420px]:gap-4">
+          <div className="flex items-center gap-3 max-[380px]:gap-1 min-[420px]:gap-4">
             {/* On narrow phones the theme switch moves out of the bar so the menu button always fits. */}
             <span className="hidden min-[420px]:contents">
               <ThemeToggle />
