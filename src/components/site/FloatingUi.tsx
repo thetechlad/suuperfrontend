@@ -8,8 +8,8 @@ import { DEMO, shared } from "@/content/site";
 import { cx } from "@/components/ui";
 import { adsAllowed, analyticsAllowed, consentValue, onOpenPreferences, saveConsent, subscribeConsent } from "./consent";
 
-/** Pages where no promotional overlays appear: legal text and the demo form itself. */
-const quietPaths = new Set(["/privacy", "/terms", "/refunds", "/demo"]);
+/** The homepage has its own interactive demo. Keep conversion overlays off these pages. */
+const quietPaths = new Set(["/", "/privacy", "/terms", "/refunds", "/demo"]);
 
 /** Cookie banner and preferences, mobile "Book a demo" bar and the scripted demo chat. */
 export function FloatingUi() {
@@ -36,7 +36,7 @@ export function FloatingUi() {
       {showBanner && (
         <div
           role="region"
-          aria-label="Cookie choice"
+          aria-label="Cookie choice" data-suuper-home-cookie={pathname === "/" ? "true" : undefined}
           className="fixed inset-x-3 bottom-3 z-90 animate-[pop_.4s_.8s_both] rounded-[20px] bg-paper p-5 text-ink shadow-[0_24px_60px_rgba(0,0,0,.5)] sm:right-auto sm:left-4 sm:w-[380px]"
         >
           <p className="m-0 font-display text-[17px] font-semibold">We use cookies</p>
